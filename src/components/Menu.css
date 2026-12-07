@@ -1,0 +1,81 @@
+.menu {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 60px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+.menu-marca { font-weight: 700; font-size: 1.1rem; color: var(--primaria); }
+.menu ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--texto-2);
+  text-decoration: none;
+  font-weight: 500;
+}
+.menu a:hover { background: var(--fundo); color: var(--texto); }
+.menu a.ativo { color: var(--primaria); background: var(--fundo); }
+.menu-icone { font-size: 1rem; }
+
+/* Celular: menu fixo embaixo */
+@media (max-width: 640px) {
+  .menu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-bottom: none;
+    border-top: 1px solid var(--borda);
+  }
+  .menu-marca { display: none; }
+  .menu ul { flex: 1; min-width: 0; justify-content: space-around; }
+  .menu a { flex-direction: column; gap: 0; font-size: 0.72rem; padding: 6px 8px; }
+  .menu-icone { font-size: 1.2rem; }
+}
+
+/* Botão de modo claro / escuro */
+.menu-tema {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.menu-tema:hover { color: var(--texto); background: var(--fundo); }
+.menu-tema:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.menu-tema .menu-icone { display: flex; }
+
+@media (max-width: 640px) {
+  .menu-tema {
+    margin-left: 0;
+    flex-direction: column;
+    gap: 0;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+  .menu-tema .menu-icone svg { width: 20px; height: 20px; }
+  .menu-tema-rotulo { white-space: nowrap; }
+}
+

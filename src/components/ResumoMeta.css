@@ -1,0 +1,13 @@
+.resumo-meta { display: flex; flex-direction: column; gap: 8px; }
+.meta-progresso { display: flex; flex-direction: column; gap: 4px; }
+.meta-progresso span { font-size: 0.85rem; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.meta-progresso b { color: var(--texto); }
+.meta-barra { height: 8px; border-radius: 999px; background: var(--grade); overflow: hidden; }
+.meta-barra div { height: 100%; border-radius: 999px; background: var(--serie-3); transition: width 0.3s ease; }
+.resumo-meta ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.resumo-meta li { font-size: 0.9rem; color: var(--texto-2); padding-left: 14px; position: relative; }
+.resumo-meta li::before { content: '•'; position: absolute; left: 2px; }
+.resumo-meta li b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.resumo-meta li.tom-positivo { color: var(--positivo); }
+.resumo-meta li.tom-negativo { color: var(--negativo); }
+.resumo-meta.compacto li { font-size: 0.8rem; }

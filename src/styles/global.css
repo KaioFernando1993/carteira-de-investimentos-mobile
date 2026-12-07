@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light;
+  --fundo: #f5f6f8;
+  --superficie: #ffffff;
+  --borda: #e3e5ea;
+  --texto: #191919;
+  --texto-2: #5f6368;
+  --primaria: #257de0;
+  --primaria-texto: #ffffff;
+  --positivo: #0a7d22;
+  --negativo: #c62f30;
+  --negativo-fundo: #fdecec;
+  --serie-1: #257de0;
+  --serie-2: #f47230;
+  --serie-3: #00b894;
+  --grade: #e8eaee;
+  --raio: 12px;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+/* Modo escuro: o atributo data-tema é definido em index.html (antes de desenhar a
+   página) e trocado pelo botão do menu. Ver src/utils/tema.js. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #111214;
+  --superficie: #1b1c1f;
+  --borda: #2e3036;
+  --texto: #efefef;
+  --texto-2: #a0a3a8;
+  --primaria: #338ced;
+  --positivo: #3cc25a;
+  --negativo: #f07071;
+  --negativo-fundo: #3a1f20;
+  --serie-1: #338ced;
+  --serie-2: #e76624;
+  --serie-3: #00a888;
+  --grade: #2a2c31;
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Troca de tema suave */
+body, .card, .menu { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  body, .card, .menu { transition: none; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+
+.app { min-height: 100vh; }
+.conteudo { max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.subtitulo { color: var(--texto-2); margin: 0 0 24px; }
+
+.grade-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.grade-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.secao { margin-bottom: 24px; }
+
+.valor-positivo { color: var(--positivo); }
+.valor-negativo { color: var(--negativo); }
+.vazio { color: var(--texto-2); font-style: italic; margin: 8px 0; }
+.aviso { color: var(--texto-2); font-size: 0.9rem; }
+
+input, select, button { font: inherit; color: inherit; }
+input[type='text'], input[type='number'], input[type='month'], input[type='date'], select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+}
+input:focus, select:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
+
+.botao {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primaria);
+  color: var(--primaria-texto);
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao:hover { filter: brightness(1.08); }
+.botao-secundario {
+  padding: 6px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.botao-secundario:hover { background: var(--fundo); }
+.botao-perigo { color: var(--negativo); }
+
+.grafico { width: 100%; height: 280px; }
+.recharts-text { fill: var(--texto-2); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: var(--grade); }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--borda); }
+.recharts-default-tooltip {
+  background: var(--superficie) !important;
+  border: 1px solid var(--borda) !important;
+  border-radius: 8px;
+  color: var(--texto);
+}
+
+/* Celular: respeita entalhe e barra de gestos (iPhone / Android em tela cheia) */
+@media (max-width: 640px) {
+  .conteudo {
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
+}
+/* Evita o zoom automático do iPhone ao tocar em campos (fonte mínima de 16px) */
+@media (max-width: 640px) {
+  input, select { font-size: 16px; }
+}

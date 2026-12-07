@@ -1,0 +1,16 @@
+.card {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 20px;
+}
+.card-titulo { font-size: 1rem; color: var(--texto-2); font-weight: 600; margin-bottom: 12px; }
+.card-alerta { border-color: var(--negativo); background: var(--negativo-fundo); }
+.card-alerta .card-titulo { color: var(--negativo); }
+
+.card-valor { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
+.card-valor-rotulo { color: var(--texto-2); font-size: 0.85rem; }
+.card-valor-numero { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.card-edicao { border-color: var(--primaria); box-shadow: 0 0 0 1px var(--primaria); }
+.card-edicao .card-titulo { color: var(--primaria); }

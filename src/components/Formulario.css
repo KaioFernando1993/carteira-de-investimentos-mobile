@@ -1,0 +1,37 @@
+.formulario { display: flex; flex-direction: column; gap: 16px; }
+.formulario-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.formulario-tipos label {
+  padding: 8px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+.formulario-tipos label.selecionado { border-color: var(--primaria); color: var(--primaria); background: var(--fundo); }
+.formulario-tipos input { position: absolute; opacity: 0; pointer-events: none; }
+.formulario-tipos label:focus-within { outline: 2px solid var(--primaria); outline-offset: 1px; }
+
+.formulario-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--texto-2); }
+.campo-largo { grid-column: 1 / -1; }
+.formulario-check { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; cursor: pointer; }
+.formulario-check input { width: 18px; height: 18px; }
+.formulario-erro { color: var(--negativo); margin: 0; font-size: 0.9rem; }
+
+.formulario-acoes { display: flex; gap: 8px; align-items: center; }
+.opcional { font-weight: 400; opacity: 0.8; }
+.previa-rendimento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+}
+.previa-rendimento span { color: var(--texto-2); font-size: 0.85rem; }
+.previa-rendimento strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--positivo); }
+.previa-rendimento small { color: var(--texto-2); font-size: 0.78rem; flex-basis: 100%; }
+.formulario-meta { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed var(--borda); border-radius: 8px; }

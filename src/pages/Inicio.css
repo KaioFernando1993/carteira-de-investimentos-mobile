@@ -1,0 +1,9 @@
+.proxima-conta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.proxima-nome { display: block; font-size: 1.3rem; }
+.proxima-data { color: var(--texto-2); }
+.card-alerta .proxima-data { color: var(--negativo); font-weight: 500; }
+.proxima-valor { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.link-acao { display: inline-block; margin-top: 12px; color: var(--primaria); text-decoration: none; font-weight: 500; }
+.link-acao:hover { text-decoration: underline; }
+.inicio .aviso { margin-top: 12px; }
+.inicio a { color: var(--primaria); }
