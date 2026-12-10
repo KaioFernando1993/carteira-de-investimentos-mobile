@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CATEGORIAS_GASTO, diaDe, mesDe, mesesEntre, situacaoMeta } from '../utils/calculos.js'
 import ResumoMeta from './ResumoMeta.jsx'
+import CampoReais from './CampoReais.jsx'
 import { BANCOS, INDEXADORES, TIPOS, TIPOS_INVESTIMENTO, formatarPct, rendimentoAtual } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
 import './Formulario.css'
@@ -97,6 +98,8 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
       return novo
     })
   }
+  // Para os campos em reais (CampoReais), que já entregam o valor pronto.
+  const mudarValor = (campo) => (valor) => setForm((f) => ({ ...f, [campo]: valor }))
 
   const configIndexador = INDEXADORES[form.indexador]
   const previaRendimento = rendimentoAtual({ indexador: form.indexador, taxa: form.taxa }, indices)
@@ -210,7 +213,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
         <>
           <label className="campo">
             Valor (R$)
-            <input type="number" inputMode="decimal" min="0" step="0.01" value={form.valor} onChange={mudar('valor')} placeholder="0,00" data-foco />
+            <CampoReais value={form.valor} onChange={mudarValor('valor')} data-foco />
           </label>
           <div className="campo">
             <span id="rotulo-categoria">Categoria</span>
@@ -246,13 +249,13 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
 
         <label className="campo">
           {ehInvestimento ? 'Valor atual (R$)' : form.tipo === 'parcelada' ? 'Valor da parcela (R$)' : form.variavel ? 'Valor previsto (R$)' : 'Valor (R$)'}
-          <input type="number" min="0" step="0.01" value={form.valor} onChange={mudar('valor')} />
+          <CampoReais value={form.valor} onChange={mudarValor('valor')} />
         </label>
 
         {!ehInvestimento && (
           <label className="campo">
             Dia de vencimento
-            <input type="number" min="1" max="31" value={form.diaVencimento} onChange={mudar('diaVencimento')} />
+            <input type="number" inputMode="numeric" min="1" max="31" value={form.diaVencimento} onChange={mudar('diaVencimento')} />
           </label>
         )}
 
@@ -260,11 +263,11 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
           <>
             <label className="campo">
               Total de parcelas
-              <input type="number" min="1" value={form.totalParcelas} onChange={mudar('totalParcelas')} />
+              <input type="number" inputMode="numeric" min="1" value={form.totalParcelas} onChange={mudar('totalParcelas')} />
             </label>
             <label className="campo">
               {editando ? 'Parcelas pagas até hoje' : 'Parcelas já pagas'}
-              <input type="number" min="0" value={form.parcelasPagas} onChange={mudar('parcelasPagas')} />
+              <input type="number" inputMode="numeric" min="0" value={form.parcelasPagas} onChange={mudar('parcelasPagas')} />
             </label>
           </>
         )}
@@ -313,7 +316,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
             )}
             <label className="campo">
               Aporte mensal (R$)
-              <input type="number" min="0" step="0.01" value={form.aporteMensal} onChange={mudar('aporteMensal')} />
+              <CampoReais value={form.aporteMensal} onChange={mudarValor('aporteMensal')} />
             </label>
           </>
         )}
@@ -360,7 +363,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
           <div className="formulario-campos">
             <label className="campo">
               Valor que quer juntar (R$)
-              <input type="number" min="0" step="0.01" value={form.metaValor} onChange={mudar('metaValor')} placeholder="Ex.: 15000" />
+              <CampoReais value={form.metaValor} onChange={mudarValor('metaValor')} placeholder="15000" />
             </label>
             <label className="campo">
               Até quando (mês)

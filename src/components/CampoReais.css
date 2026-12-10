@@ -1,0 +1,16 @@
+/* "R$" fixo dentro do campo, à esquerda */
+.campo-reais { position: relative; display: block; }
+.campo-reais-prefixo {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-2);
+  pointer-events: none;
+}
+/* Seletor mais forte que o estilo geral dos campos (global.css) */
+.campo-reais input[type='text'] {
+  padding-left: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import TituloPagina from '../components/TituloPagina.jsx'
+import CampoReais from '../components/CampoReais.jsx'
 import Card from '../components/Card.jsx'
 import Formulario from '../components/Formulario.jsx'
 import ListaItens from '../components/ListaItens.jsx'
@@ -111,7 +112,7 @@ function DadosUsuario() {
         </label>
         <label className="campo">
           Salário base (R$)
-          <input type="number" min="0" step="0.01" value={salario} onChange={(e) => setSalario(e.target.value)} />
+          <CampoReais value={salario} onChange={setSalario} />
         </label>
         <div className="form-acoes">
           <button className="botao" type="submit">Salvar</button>
@@ -240,11 +241,11 @@ function DadosAposentadoria() {
           <div className="campo-tempo-linha">
             <label className="campo">
               Anos
-              <input type="number" min="0" step="1" value={contAnos} onChange={(e) => setContAnos(e.target.value)} />
+              <input type="number" inputMode="numeric" min="0" step="1" value={contAnos} onChange={(e) => setContAnos(e.target.value)} />
             </label>
             <label className="campo">
               Meses
-              <input type="number" min="0" max="11" step="1" value={contMeses} onChange={(e) => setContMeses(e.target.value)} />
+              <input type="number" inputMode="numeric" min="0" max="11" step="1" value={contMeses} onChange={(e) => setContMeses(e.target.value)} />
             </label>
           </div>
         </fieldset>

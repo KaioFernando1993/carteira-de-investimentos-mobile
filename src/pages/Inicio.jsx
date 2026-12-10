@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
+import CampoReais from '../components/CampoReais.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, sobraDoMes } from '../utils/calculos.js'
 import './Inicio.css'
@@ -89,15 +90,7 @@ function ProximaConta({ proxima }) {
         {conta.variavel && (
           <label className="campo proxima-valor-real">
             Valor real (previsto {formatarReais(conta.valor)})
-            <input
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              placeholder={String(conta.valor)}
-              value={valorReal}
-              onChange={(e) => setValorReal(e.target.value)}
-            />
+            <CampoReais placeholder={String(conta.valor)} value={valorReal} onChange={setValorReal} />
           </label>
         )}
         <button className="botao botao-paguei" onClick={pagar}>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TituloPagina from '../components/TituloPagina.jsx'
+import CampoReais from '../components/CampoReais.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
@@ -85,13 +86,10 @@ export default function Contas() {
                   {c.conta.variavel ? (
                     <label className="valor-real">
                       <span>Valor real (previsto {formatarReais(c.conta.valor)})</span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
+                      <CampoReais
                         placeholder={String(c.conta.valor)}
                         value={c.valorReal}
-                        onChange={(e) => atualizarContaMes(c.conta.id, mes, { valorReal: e.target.value })}
+                        onChange={(v) => atualizarContaMes(c.conta.id, mes, { valorReal: v })}
                       />
                     </label>
                   ) : null}
