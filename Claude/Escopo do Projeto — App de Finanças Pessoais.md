@@ -62,6 +62,8 @@ São quatro telas, ligadas por um menu de navegação presente em todas (no celu
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
 - Lista de contas e investimentos com botões de editar e excluir; o formulário vira modo de edição
 - Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
+- Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
+- Campos em reais abrem o teclado numérico e formatam enquanto digita (1500 → R$ 15,00)
 
 ### 3.3 Investimentos
 
@@ -76,6 +78,7 @@ São quatro telas, ligadas por um menu de navegação presente em todas (no celu
 ### 3.4 Contas
 
 - Seletor de mês (anterior / próximo / hoje)
+- Calendário do mês: dias com conta marcados (azul a vencer, vermelho atrasada, verde paga); tocar no dia mostra as contas dele, com a caixa de paga; botão para minimizar (mostra só o resumo do mês: a vencer, atrasadas e pagas), e a escolha fica guardada
 - Lista de todas as contas daquele mês, com caixa para marcar como paga e status (vence, atrasada, paga)
 - Campo para o valor real das contas variáveis
 - Salário do mês, total de contas, gastos do dia a dia, aportes e saldo
@@ -111,6 +114,7 @@ Exemplo: saldo de R$ 3.300 no dia 10 de dezembro → faltam 22 dias → R$ 150 p
 - **Conta paga:** cada conta pode ser marcada como paga em cada mês; a marcação não muda o saldo, só o status.
 - **Gasto do dia a dia:** compra avulsa (mercado, gasolina...) com categoria; entra só no mês da data dele e sai do saldo na hora.
 - **Valores escondidos:** com o 👁 ligado, todo valor em reais vira "R$ •••••" (também nos gráficos); os campos dos formulários continuam mostrando o número para poder editar.
+- **Avisos de vencimento:** sem servidor não existe push. O app guarda as contas não pagas (mês atual e próximo) no Cache Storage e o service worker (`public/sw-avisos.js`) avisa só as que vencem no dia. Uma conta: "Aluguel vence hoje". Mais de uma: um aviso só, "Você tem 3 contas para pagar hoje", com os nomes. Cada conta é avisada uma vez; se surgir outra no mesmo dia, o aviso é refeito com todas. Conta paga não entra. Roda ao abrir o app e, no Android com o app instalado, pelo Periodic Background Sync. Com o 👁 ligado, o aviso não mostra o valor.
 - **Próxima conta:** primeiro a atrasada mais antiga (até 12 meses atrás); se não houver, a não paga de menor vencimento a partir de hoje; se não houver mais no mês, a primeira do mês seguinte. Dia 31 em mês curto vira o último dia do mês.
 - **Aportes:** o aporte mensal de cada investimento sai do saldo do mês, como uma conta.
 
@@ -282,7 +286,7 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 *Uso no dia a dia*
 
 - [x] 8.1 Botão "+" flutuante em todas as telas: abre uma gaveta com o formulário (conta fixa, parcelada ou investimento) e salva sem trocar de tela
-- [ ] 8.2 Notificações de vencimento ("Aluguel vence amanhã"); no iPhone, só a partir do iOS 16.4
+- [x] 8.2 Notificações das contas que vencem no dia ("Aluguel vence hoje"; com mais de uma, "Você tem 3 contas para pagar hoje"): sem servidor, avisam ao abrir o app; no Android instalado, também em segundo plano (~1x por dia); no iPhone, só com o app instalado e iOS 16.4+
 - [x] 8.3 Marcar a próxima conta como paga direto do Início: botão "Paguei" com desfazer (e valor real na conta variável)
 - [x] 8.4 Gastos do dia a dia (mercado, gasolina...) com categoria e quanto sobra no mês em tempo real, com quanto dá para gastar por dia
 
@@ -291,7 +295,7 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 - [ ] 8.5 Atalhos ao segurar o ícone ("Nova conta", "Contas do mês"), no Android
 - [ ] 8.6 Gestos: deslizar para editar ou excluir e puxar para baixo para atualizar os índices
 - [ ] 8.7 Vibração leve ao marcar uma conta como paga ou ao salvar (só no Android)
-- [ ] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita
+- [x] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita (centavos pela direita, como nos apps de banco)
 - [ ] 8.9 Aviso "nova versão disponível" com botão Atualizar
 
 *Segurança e dados*
@@ -304,7 +308,7 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 *Visual e informação*
 
 - [ ] 8.14 Início com mini-gráfico de quanto já pagou e quanto falta no mês, e o progresso das metas
-- [ ] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento
+- [x] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento (cores por situação; tocar no dia mostra as contas; dá para minimizar)
 - [ ] 8.16 Widget na tela inicial: não é possível em PWA, só em app nativo
 
 ## 9. Decisões tomadas

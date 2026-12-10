@@ -44,7 +44,8 @@ o web: pergunte se o Kaio quer levar para o outro também.
 src/
   components/  Menu (barra inferior no celular), Card, Formulario, ListaItens, ResumoMeta,
                BotaoAdicionar (botão + e gaveta), Aviso (avisos com "Desfazer"),
-               TituloPagina (título de cada tela + botão 👁)
+               TituloPagina (título de cada tela + botão 👁), CampoReais (valor em R$ formatado),
+               Calendario (vencimentos do mês, na tela Contas)
   pages/       Inicio, Lancamentos (inclui card de Backup), Investimentos, Contas
   utils/
     calculos.js     salário, contas do mês, próxima conta, INSS, aposentadoria, evolução, metas
@@ -55,6 +56,8 @@ src/
     backup.js       exportar e importar .json, armazenamento persistente
     tema.js
     privacidade.js  esconder os valores (botão 👁)
+    avisos.js       avisos de vencimento (lado do app)
+public/sw-avisos.js  avisos de vencimento dentro do service worker (importScripts no vite.config.js)
   styles/global.css
 scripts/gerar-icones.mjs  gera os PNGs de public/icons (npm run icones)
 .github/workflows/deploy.yml  build + publicação no GitHub Pages
@@ -66,6 +69,11 @@ Chaves no localStorage:
 - `financas-pessoais:indices`
 - `financas-pessoais:ultimo-backup`
 - `financas-pessoais:ocultar-valores` (botão 👁)
+- `financas-pessoais:avisos` (avisos de vencimento ligados ou não)
+- `financas-pessoais:calendario-minimizado` (calendário da tela Contas minimizado)
+
+No Cache Storage, `financas-avisos/estado-avisos.json` guarda as contas não pagas e os avisos já mostrados,
+para o service worker ler (ele não acessa o localStorage).
 
 **Não mude a chave dos dados sem migração.** Mudanças no formato dos dados precisam de migração em
 `normalizar()` (storage.js), para não perder o que já está no celular do usuário.
