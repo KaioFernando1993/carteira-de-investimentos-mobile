@@ -21,28 +21,16 @@
   color: var(--texto-2);
   text-decoration: none;
   font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
 }
-.menu a:hover { background: var(--fundo); color: var(--texto); }
 .menu a.ativo { color: var(--primaria); background: var(--fundo); }
 .menu-icone { font-size: 1rem; }
 
-/* Celular: menu fixo embaixo */
-@media (max-width: 640px) {
-  .menu {
-    position: fixed;
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: calc(64px + env(safe-area-inset-bottom));
-    padding: 0 0 env(safe-area-inset-bottom);
-    border-bottom: none;
-    border-top: 1px solid var(--borda);
-  }
-  .menu-marca { display: none; }
-  .menu ul { flex: 1; min-width: 0; justify-content: space-around; }
-  .menu a { flex-direction: column; gap: 0; font-size: 0.72rem; padding: 6px 8px; }
-  .menu-icone { font-size: 1.2rem; }
+/* Efeito ao passar o mouse só onde existe mouse: no celular, o toque deixava
+   o fundo "preso" e o botão parecia selecionado. */
+@media (hover: hover) {
+  .menu a:hover { background: var(--fundo); color: var(--texto); }
+  .menu-tema:hover { color: var(--texto); background: var(--fundo); }
 }
 
 /* Botão de modo claro / escuro */
@@ -59,23 +47,56 @@
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.menu-tema:hover { color: var(--texto); background: var(--fundo); }
 .menu-tema:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
 .menu-tema .menu-icone { display: flex; }
 
+/* Celular: menu fixo embaixo, 4 abas do mesmo tamanho e o tema só com o ícone */
 @media (max-width: 640px) {
-  .menu-tema {
-    margin-left: 0;
-    flex-direction: column;
+  .menu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
     gap: 0;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
-    flex-shrink: 0;
+    height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0 calc(4px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(4px + env(safe-area-inset-left));
+    border-bottom: none;
+    border-top: 1px solid var(--borda);
   }
-  .menu-tema .menu-icone svg { width: 20px; height: 20px; }
-  .menu-tema-rotulo { white-space: nowrap; }
+  .menu-marca { display: none; }
+  .menu ul { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .menu li { min-width: 0; }
+  .menu a {
+    height: 54px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+    font-size: 0.7rem;
+  }
+  .menu a span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu-icone { font-size: 1.2rem; line-height: 1; }
+
+  .menu-tema {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    margin: 0 0 0 2px;
+    padding: 0;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+  }
+  .menu-tema .menu-icone svg { width: 22px; height: 22px; }
+  .menu-tema-rotulo { display: none; }
 }
 
+/* Celulares mais estreitos (360px): letra um pouco menor para "Investimentos" caber inteiro */
+@media (max-width: 374px) {
+  .menu ul { gap: 0; }
+  .menu a { font-size: 0.64rem; padding: 0 1px; }
+  .menu-tema { width: 44px; height: 44px; }
+}
