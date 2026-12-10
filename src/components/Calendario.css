@@ -1,0 +1,57 @@
+.calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendario-semana { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--texto-2); padding-bottom: 4px; }
+
+.calendario-dia {
+  aspect-ratio: 1;
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.calendario-dia:hover { background: var(--fundo); }
+.calendario-dia:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
+.calendario-numero { font-size: 0.95rem; font-variant-numeric: tabular-nums; line-height: 1; }
+.calendario-marcas { display: flex; gap: 3px; height: 6px; }
+
+/* Dias com conta ganham um fundo leve na cor da situação mais urgente */
+.calendario-dia.tem-avencer { background: color-mix(in srgb, var(--primaria) 12%, transparent); }
+.calendario-dia.tem-atrasada { background: var(--negativo-fundo); }
+.calendario-dia.tem-atrasada .calendario-numero { color: var(--negativo); font-weight: 700; }
+.calendario-dia.tem-paga { background: color-mix(in srgb, var(--positivo) 12%, transparent); }
+.calendario-dia.hoje .calendario-numero { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.calendario-dia.escolhido { border-color: var(--primaria); box-shadow: 0 0 0 1px var(--primaria); }
+
+.marca { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+.marca-avencer { background: var(--primaria); }
+.marca-atrasada { background: var(--negativo); }
+.marca-paga { background: var(--positivo); }
+
+.calendario-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 0.8rem; color: var(--texto-2); }
+.calendario-legenda > span { display: inline-flex; align-items: center; gap: 6px; }
+
+.calendario-detalhe { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--borda); }
+.calendario-detalhe ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.calendario-detalhe li { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.calendario-detalhe label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.calendario-detalhe input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--positivo); }
+.calendario-conta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendario-situacao { font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.situacao-avencer { color: var(--primaria); background: color-mix(in srgb, var(--primaria) 12%, transparent); }
+.situacao-atrasada { color: var(--negativo); background: var(--negativo-fundo); }
+.situacao-paga { color: var(--positivo); background: color-mix(in srgb, var(--positivo) 12%, transparent); }
+.calendario-valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Título com o botão de minimizar */
+.calendario-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.calendario-topo .card-titulo { margin: 0; }
+.calendario-alternar { flex-shrink: 0; font-size: 0.85rem; padding: 6px 12px; }
+.calendario-resumo { margin: 0; color: var(--texto-2); }

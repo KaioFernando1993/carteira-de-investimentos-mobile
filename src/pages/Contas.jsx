@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
+import Calendario from '../components/Calendario.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
@@ -59,6 +60,8 @@ export default function Contas() {
         <CardValor rotulo="Saldo" valor={formatarReais(resumo.saldo)} tom={resumo.saldo >= 0 ? 'positivo' : 'negativo'} className="card-largo" />
       </div>
       {!resumo.salarioInformado && <p className="aviso">Horas deste mês não informadas — salário considerado R$ 0,00.</p>}
+
+      <Calendario mes={mes} contas={resumo.contas} onMarcarPaga={(id, pago) => atualizarContaMes(id, mes, { pago })} />
 
       <Card titulo={`Contas de ${nomeDoMes(mes).toLowerCase()}`} className="secao">
         {resumo.contas.length === 0 ? (
