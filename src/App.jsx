@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Menu from './components/Menu.jsx'
+import BotaoAdicionar from './components/BotaoAdicionar.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Lancamentos from './pages/Lancamentos.jsx'
 import Investimentos from './pages/Investimentos.jsx'
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        <BotaoAdicionar />
       </div>
     </DadosProvider>
   )

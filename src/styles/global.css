@@ -53,7 +53,7 @@ body, .card, .menu { transition: background-color 0.2s ease, border-color 0.2s e
 body { margin: 0; }
 
 .app { min-height: 100vh; }
-.conteudo { max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+.conteudo { max-width: 960px; margin: 0 auto; padding: 24px 16px 104px; }
 
 h1 { font-size: 1.6rem; margin: 0 0 4px; }
 h2 { font-size: 1.15rem; margin: 0 0 12px; }
@@ -113,7 +113,7 @@ input:focus, select:focus { outline: 2px solid var(--primaria); outline-offset: 
 @media (max-width: 640px) {
   .conteudo {
     padding-top: calc(16px + env(safe-area-inset-top));
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    padding-bottom: calc(160px + env(safe-area-inset-bottom)); /* espaço para o menu e o botão + */
     padding-left: calc(16px + env(safe-area-inset-left));
     padding-right: calc(16px + env(safe-area-inset-right));
   }
