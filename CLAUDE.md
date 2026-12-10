@@ -1,0 +1,97 @@
+# Finanças Pessoais — Mobile (contexto para o Claude)
+
+Converse sempre em **português**. O usuário é o Kaio, que está estudando desenvolvimento. Explique de forma simples e direta.
+
+## O que é este projeto
+
+App de finanças pessoais **para celular**: um PWA instalável na tela inicial que funciona **offline** e guarda
+os dados **só no aparelho** (localStorage). Não tem login, servidor nem banco de dados.
+
+Ele faz:
+- calcula o salário do mês pelas horas trabalhadas;
+- cuida das contas fixas, variáveis e parceladas (próxima conta, pagas, valor real);
+- mostra os investimentos com o rendimento atual pelos índices do Banco Central, a evolução mensal, as metas
+  de economia e a aposentadoria (tempo pelas regras do INSS e estimativa com juros compostos);
+- tem modo claro e escuro, e backup em arquivo `.json`.
+
+- **Escopo completo:** [Claude/Escopo do Projeto — App de Finanças Pessoais.md](Claude/Escopo%20do%20Projeto%20—%20App%20de%20Finanças%20Pessoais.md).
+  A **Fase 8** tem a lista de melhorias planejadas para o celular (8.1 a 8.16). Ao concluir uma, marque `[x]` no escopo.
+- **Repositório:** https://github.com/KaioFernando1993/carteira-de-investimentos-mobile
+- **App publicado:** https://kaiofernando1993.github.io/carteira-de-investimentos-mobile/
+
+### Relação com o projeto web
+
+Este projeto nasceu como cópia da versão web, que fica na pasta ao lado, `../Carteira de Investimentos`
+(repo `carteira-de-investimentos`). A versão web vai ter login com Cognito e backend na AWS
+(Lambda + DynamoDB, ainda sem deploy).
+
+Desta cópia foram removidos: login (AuthContext, tela Entrar), API (api.js), sincronização (sincronizacao.js)
+e o pacote aws-amplify. **Os dois projetos são independentes.** Uma melhoria feita aqui não vai sozinha para
+o web: pergunte se o Kaio quer levar para o outro também.
+
+## Stack
+
+- React 19 + Vite 8, **CSS puro** (um `.css` por componente; cores em variáveis CSS em `src/styles/global.css`,
+  modo escuro com `[data-tema='escuro']`), React Router com **HashRouter**, Recharts.
+- PWA com `vite-plugin-pwa` (generateSW, `registerType: autoUpdate`), `base: './'` (caminhos relativos).
+- Índices pela API SGS do Banco Central:
+  - séries: 1178 Selic, 4389 CDI, 13522 IPCA 12m, 195 poupança, 1619 salário mínimo;
+  - guardados por 12 h no localStorage, e o service worker também guarda as respostas para usar offline.
+
+## Estrutura
+
+```
+src/
+  components/  Menu (barra inferior no celular), Card, Formulario, ListaItens, ResumoMeta
+  pages/       Inicio, Lancamentos (inclui card de Backup), Investimentos, Contas
+  utils/
+    calculos.js     salário, contas do mês, próxima conta, INSS, aposentadoria, evolução, metas
+    rendimento.js   bancos, tipos, indexadores, taxa atual, valor futuro
+    taxas.js        Banco Central
+    storage.js      leitura, gravação e migrações
+    DadosContext.jsx  estado global + ações
+    backup.js       exportar e importar .json, armazenamento persistente
+    tema.js
+  styles/global.css
+scripts/gerar-icones.mjs  gera os PNGs de public/icons (npm run icones)
+.github/workflows/deploy.yml  build + publicação no GitHub Pages
+```
+
+Chaves no localStorage:
+- `financas-pessoais:v1` (dados)
+- `financas-pessoais:tema`
+- `financas-pessoais:indices`
+- `financas-pessoais:ultimo-backup`
+
+**Não mude a chave dos dados sem migração.** Mudanças no formato dos dados precisam de migração em
+`normalizar()` (storage.js), para não perder o que já está no celular do usuário.
+
+## Comandos
+
+- `npm run dev`: desenvolvimento com `--host`; o celular no mesmo Wi-Fi abre `http://<ip-do-pc>:5173`, mas
+  sem instalar nem funcionar offline, porque não é HTTPS.
+- `npm run build` / `npm run preview`: gerar e testar o `dist/`.
+- Testes no navegador: Playwright (`playwright-core`) com o Chrome instalado, numa pasta temporária, tela de
+  390×844, testando também offline (`context.setOffline(true)`).
+
+## Publicação e atualização
+
+- Cada push na `main` roda o workflow e publica no GitHub Pages.
+- O GitHub Pages grátis só funciona com o **repositório público**. O Kaio pode deixar o repo privado entre
+  atualizações. Para atualizar ele:
+  1. torna o repo público;
+  2. confere Settings → Pages → Source = GitHub Actions;
+  3. roda o workflow (Actions → Run workflow);
+  4. abre o app no celular duas vezes, com internet;
+  5. privatiza de novo.
+- **O endereço não pode mudar** (mesmo usuário e mesmo nome de repo): os dados ficam presos a ele.
+
+## Combinados de trabalho
+
+- **Commit e push só quando o Kaio pedir.**
+  - Mensagens em português, no estilo `feat: ...`, `fix: ...`, `docs: ...`.
+  - Avise que o push publica o app (e falha na publicação se o repo estiver privado, o que é esperado).
+- Depois de mudar o código: rode o `npm run build`, teste no navegador (inclusive offline quando fizer
+  sentido) e diga o que foi e o que não foi testado.
+- Quando der, atualize o escopo junto com a funcionalidade.
+- Nunca peça nem registre chaves ou senhas.

@@ -1,0 +1,304 @@
+# Escopo do Projeto — App de Finanças Pessoais
+
+Dec 3, 2026 · @Kaio · atualizado em Dec 10, 2026
+
+## 1. Visão geral
+
+Um app web de finanças pessoais que calcula o salário real do mês pelas horas trabalhadas, mostra se ele cobre as contas e os investimentos, acompanha o rendimento de cada investimento e projeta a aposentadoria e as metas de economia.
+
+- **Problema:** quem recebe por hora não sabe o valor exato do mês até fechar as horas, as contas ficam espalhadas e é difícil saber quanto o dinheiro guardado vai render.
+- **Público:** uma pessoa (uso individual), no navegador do computador ou do celular.
+- **Objetivo da primeira versão (MVP):** cadastrar salário e contas, ver a próxima conta a pagar e o saldo do mês. ✅ Concluído, com as melhorias da Fase 6.
+
+## 2. Requisitos funcionais
+
+O app tem quatro blocos de funcionalidade: salário, contas, investimentos e aposentadoria.
+
+| Código | Requisito | Detalhe |
+| --- | --- | --- |
+| RF01 | Cadastrar salário | Valor do salário base |
+| RF02 | Registrar horas do mês | Horas esperadas e horas realmente trabalhadas, informadas a cada mês |
+| RF03 | Calcular salário do mês | Salário proporcional às horas daquele mês (fórmula na seção 4) |
+| RF04 | Cadastrar conta fixa | Nome, valor previsto e dia de vencimento; pode ser marcada como variável (água, luz) |
+| RF05 | Cadastrar conta parcelada | Nome, valor da parcela, dia de vencimento, total de parcelas e parcelas pagas |
+| RF06 | Cadastrar investimento | Nome, banco/corretora (lista ou texto livre), tipo, como rende (indexador), taxa contratada (opcional), valor atual, aporte mensal, se é para aposentadoria e meta (opcional) |
+| RF07 | Excluir lançamento | Remover uma conta ou um investimento da lista |
+| RF08 | Mostrar próxima conta | A conta atrasada mais antiga; se não houver, a não paga com vencimento mais próximo a partir de hoje |
+| RF09 | Resumo mensal | Salário do mês menos contas e aportes do mês = saldo |
+| RF10 | Projeção de aposentadoria | O que já foi guardado + aportes mensais, com juros compostos à taxa atual de cada investimento, até a data prevista de aposentadoria; mostra hoje + aportes + juros e o valor sem rendimento |
+| RF11 | Gráficos | Salário × contas e aportes (Contas); projeção com juros × só o investido e distribuição por instituição/tipo (Investimentos) |
+| RF12 | Valor real da conta variável | Informar o valor de cada mês para contas variáveis |
+| RF13 | Marcar conta como paga | Marcar e desmarcar uma conta como paga em cada mês |
+| RF14 | Editar lançamento | Alterar uma conta ou um investimento já cadastrado |
+| RF15 | Tempo para aposentar | Calcular automaticamente quanto falta e o mês previsto, pelas regras do INSS, a partir da data de nascimento, sexo e tempo já contribuído (anos e meses) |
+| RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
+| RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
+| RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF19 | Modo claro e escuro | Botão no menu; a escolha fica salva e, sem escolha, segue o tema do sistema |
+
+## 3. Telas
+
+São quatro telas, ligadas por um menu de navegação presente em todas (no celular, o menu fica fixo embaixo). O menu tem o botão de modo claro/escuro.
+
+### 3.1 Início (resumo)
+
+- Nome do usuário (saudação)
+- Card com a próxima conta a pagar: nome, valor e data; se houver uma atrasada, mostra a atrasada em destaque
+- Resumo do mês: salário calculado, total de contas, aportes e saldo
+- Aviso quando as horas do mês ainda não foram informadas
+
+### 3.2 Gerenciar lançamentos
+
+- Seus dados: nome e salário base
+- Horas do mês: mês, horas esperadas e trabalhadas, com prévia do valor da hora e do salário; lista dos meses já informados
+- Formulário de lançamento: tipo (conta fixa, parcelada ou investimento), nome, valor, dia e parcelas
+  - Opção "conta variável" nas contas fixas
+  - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal, prévia do rendimento atual
+  - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
+- Lista de contas e investimentos com botões de editar e excluir; o formulário vira modo de edição
+- Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
+
+### 3.3 Investimentos
+
+- Índices do mercado hoje (Selic, CDI, IPCA 12 meses, poupança), com data de referência e botão Atualizar
+- Rentabilidade atual de cada investimento (% a.a. e a conta)
+- Metas: progresso, previsões e aporte necessário de cada investimento com meta
+- Evolução do mês por investimento, com seletor de mês
+- Aposentadoria: tempo contribuído, quanto falta, mês previsto, regra usada e barra de progresso
+- Projeção na aposentadoria: total com juros (hoje + aportes + juros), gráfico de linha e tabela por investimento
+- Onde estão os investimentos: barras por instituição ou por tipo
+
+### 3.4 Contas
+
+- Seletor de mês (anterior / próximo / hoje)
+- Lista de todas as contas daquele mês, com caixa para marcar como paga e status (vence, atrasada, paga)
+- Campo para o valor real das contas variáveis
+- Salário do mês, total de contas, aportes e saldo
+- Gráfico dos últimos 6 meses: salário × contas e aportes
+
+## 4. Regras de negócio e fórmulas
+
+O salário do mês é o valor da hora vezes as horas realmente trabalhadas.
+
+```latex
+\text{Salário do mês} = \frac{\text{Salário base}}{\text{Horas esperadas}} \times \text{Horas trabalhadas}
+```
+
+Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$ 20 por hora × 200 = R$ 4.000.
+
+```latex
+\text{Saldo do mês} = \text{Salário do mês} - \text{Contas do mês} - \text{Aportes do mês}
+```
+
+**Salário e contas**
+
+- **Horas esperadas:** mudam de mês para mês, então são informadas junto com as horas trabalhadas.
+- **Conta fixa:** entra em todos os meses a partir do cadastro, até ser excluída.
+- **Conta variável:** conta fixa com valor previsto; o valor real informado no mês substitui o previsto no cálculo.
+- **Conta parcelada:** entra a partir do mês do cadastro, só nos meses em que ainda há parcela; parcelas restantes = total − pagas. Na edição, "parcelas pagas até hoje" é convertido para manter os meses anteriores iguais.
+- **Conta paga:** cada conta pode ser marcada como paga em cada mês; a marcação não muda o saldo, só o status.
+- **Próxima conta:** primeiro a atrasada mais antiga (até 12 meses atrás); se não houver, a não paga de menor vencimento a partir de hoje; se não houver mais no mês, a primeira do mês seguinte. Dia 31 em mês curto vira o último dia do mês.
+- **Aportes:** o aporte mensal de cada investimento sai do saldo do mês, como uma conta.
+
+**Rendimento dos investimentos**
+
+- **Índices:** buscados na API SGS do Banco Central (séries 1178 Selic, 4389 CDI, 13522 IPCA 12 meses, 195 poupança), guardados no navegador e atualizados a cada 12 horas ou no botão Atualizar.
+- **Taxa por indexador:** % do CDI → CDI × taxa; Selic + taxa e IPCA + taxa → (1 + índice) × (1 + taxa) − 1; prefixado → a própria taxa; poupança → taxa oficial do mês anualizada; renda variável → sem taxa.
+- **Taxa opcional:** sem taxa informada, usa o padrão do tipo (CDB, LCI/LCA, previdência: 100% do CDI; Tesouro Selic: Selic; Tesouro IPCA+: IPCA). O prefixado exige a taxa.
+- **Juros compostos:** taxa mensal = (1 + taxa anual)^(1/12) − 1; valor futuro = saldo × (1 + r)^n + aporte × ((1 + r)^n − 1) / r.
+- **Saldo de hoje:** valor informado no cadastro (válido no mês de referência) + juros e aportes desde então. Na edição, o mês de referência só muda se o valor mudar.
+- **Evolução do mês:** juros do mês = saldo do mês anterior × taxa mensal; saldo com aporte = anterior + juros + aporte.
+
+**Aposentadoria (INSS, Reforma de 2019)**
+
+- **Tempo que falta:** calculado mês a mês até a primeira regra atendida, supondo contribuição contínua:
+  - Regra geral: 62 anos (mulher) ou 65 (homem) de idade + 15 anos de contribuição (20 para homem que começou após 13/11/2019).
+  - Transição por pontos (quem contribuía antes da reforma): idade + contribuição ≥ pontos do ano (mulher 86 em 2019 até 100; homem 96 até 105), com 30/35 anos de contribuição.
+  - Transição por idade mínima progressiva: idade mínima sobe 6 meses por ano (mulher 56 → 62; homem 61 → 65), com 30/35 anos de contribuição.
+- **Tempo contribuído:** avança sozinho um mês a cada mês desde que foi salvo.
+- **Projeção:** para cada investimento marcado para aposentadoria, juros compostos à taxa atual + aportes até o mês previsto. Renda variável entra só com os aportes.
+- Fora do cálculo: pedágios de 50% e 100%, aposentadoria especial e de professor.
+
+**Metas**
+
+- **Só valor:** primeiro mês em que o valor futuro alcança a meta com o aporte atual.
+- **Só data:** valor futuro na data.
+- **Valor e data:** se atinge no prazo; se não, aporte necessário = (meta − saldo × (1 + r)^n) × r / ((1 + r)^n − 1).
+
+**Geral**
+
+- **Valores:** sempre em reais (R$), com duas casas decimais.
+- **Estimativas:** supõem que as taxas de hoje se mantenham; não descontam imposto de renda nem inflação.
+
+## 5. Modelo de dados
+
+Seis estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central e o tema escolhido ficam em chaves separadas.
+
+| Estrutura | Campos |
+| --- | --- |
+| Usuario | nome, salarioBase |
+| HorasMes | mes (AAAA-MM), horasEsperadas, horasTrabalhadas |
+| Conta | id, nome, valor (previsto), diaVencimento, tipo (fixa ou parcelada), variavel (sim ou não), totalParcelas, parcelasPagas, mesInicio |
+| ContaMes | contaId, mes (AAAA-MM), valorReal, pago (sim ou não) |
+| Investimento | id, nome, local (banco ou corretora), tipo, indexador, taxa, valorAtual, mesReferencia, aporteMensal, paraAposentadoria (sim ou não), meta ({ valor, data } ou nulo) |
+| Aposentadoria | dataNascimento, sexo, contribuidoAnos, contribuidoMeses, mesReferencia |
+
+Exemplo de um investimento com meta:
+
+```json
+{
+  "id": "i1",
+  "nome": "Viagem",
+  "local": "Nubank",
+  "tipo": "CDB",
+  "indexador": "cdi",
+  "taxa": 100,
+  "valorAtual": 2000.00,
+  "mesReferencia": "2026-12",
+  "aporteMensal": 500.00,
+  "paraAposentadoria": false,
+  "meta": { "valor": 15000.00, "data": "2027-12" }
+}
+```
+
+## 6. Stack técnica e estrutura de pastas
+
+React com CSS puro, criado com Vite, e o mínimo de bibliotecas extras.
+
+| Necessidade | Escolha | Por quê |
+| --- | --- | --- |
+| Base do projeto | React + Vite | Rápido para iniciar e simples de configurar |
+| Estilo | CSS puro (um arquivo .css por componente) | Conforme definido no projeto |
+| Navegação entre telas | React Router | Padrão para várias telas em React |
+| Gráficos | Recharts | Feito para React, fácil de começar |
+| Armazenamento | localStorage | Sem servidor nem banco |
+| Índices do mercado | API SGS do Banco Central | Pública, sem chave e acessível pelo navegador |
+
+```
+src/
+  components/   # Menu, Card, Formulario, ListaItens, ResumoMeta
+  pages/        # Inicio, Lancamentos, Investimentos, Contas
+  utils/        # calculos.js (salário, saldo, aposentadoria, metas), rendimento.js (taxas),
+                # taxas.js (API do Banco Central), storage.js, DadosContext.jsx, tema.js
+  styles/       # global.css (cores dos modos claro e escuro)
+  App.jsx       # rotas
+  main.jsx
+```
+
+Repositório: https://github.com/KaioFernando1993/carteira-de-investimentos
+
+## 7. Fora do escopo (por enquanto)
+
+Estes itens ficam de fora para manter o app pequeno; podem entrar depois.
+
+- Login, contas de usuário e vários usuários
+- Servidor (back-end) e banco de dados
+- Importar extrato do banco
+- App nativo para celular (a versão para celular é um PWA, ver Fase 7)
+- Taxa de cada banco por API (não existe API pública; o usuário informa a taxa)
+- Cotação de ações, FIIs e cripto
+- Histórico dos índices e aporte real de cada mês (hoje usa a taxa e o aporte atuais)
+- Imposto de renda e inflação nas projeções
+
+## 8. Roteiro em fases
+
+O projeto anda em fases; cada uma termina com algo funcionando na tela antes de passar à próxima.
+
+&#91;embedded content: roteiro do MVP · 5 fases\]
+
+As fases seguem a ordem das dependências: os cálculos vêm antes das telas que os usam, e os gráficos ficam por último.
+
+**Fase 1 — Base do projeto**
+
+- [x] Criar o projeto com Vite + React
+- [x] Instalar React Router e criar as 4 rotas com páginas vazias
+- [x] Criar o componente Menu e o CSS global
+
+**Fase 2 — Salário e cálculos**
+
+- [x] Criar calculos.js com a fórmula do salário e do saldo
+- [x] Criar storage.js para salvar e ler do localStorage
+- [x] Formulário de salário base e, por mês, horas esperadas e trabalhadas
+
+**Fase 3 — Contas e investimentos**
+
+- [x] Formulário para adicionar conta fixa (ou variável), parcelada ou investimento
+- [x] Lista com botão de excluir
+- [x] Tela de Início com nome, próxima conta e resumo
+
+**Fase 4 — Tela de Contas por mês**
+
+- [x] Seletor de mês e lista das contas daquele mês
+- [x] Salário, total de contas e saldo do mês
+- [x] Marcar conta como paga, valor real das variáveis, Recharts e gráfico salário × contas
+
+**Fase 5 — Tela de Investimentos**
+
+- [x] Gráfico de onde estão os investimentos
+- [x] Aposentadoria com vários investimentos, tempo de contribuição e gráfico de linha
+- [x] Revisão visual e ajustes para celular
+
+**Fase 6 — Melhorias pós-MVP**
+
+- [x] Aposentadoria por tempo (anos e meses), com cálculo automático pelas regras do INSS
+- [x] Editar lançamentos
+- [x] Estimativa de quanto cada investimento de aposentadoria terá na data prevista
+- [x] Rendimento atual com índices da API do Banco Central (taxa contratada opcional)
+- [x] Juros compostos na projeção da aposentadoria
+- [x] Evolução do mês por investimento
+- [x] Modo claro e modo escuro
+- [x] Metas de economia por valor e/ou data
+
+**Fase 7 — App para celular (PWA)**
+
+Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/carteira-de-investimentos-mobile, publicado em https://kaiofernando1993.github.io/carteira-de-investimentos-mobile/
+
+- [x] Instalável na tela inicial (Android e iPhone) e funcionando sem internet
+- [x] Dados guardados só no aparelho
+- [x] Backup em arquivo: exportar e restaurar (também serve para trocar de celular)
+- [x] Publicação automática no GitHub Pages a cada push
+
+**Fase 8 — Melhorias do app de celular (ideias)**
+
+Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto); depois 8.4 e 8.2.
+
+*Uso no dia a dia*
+
+- [x] 8.1 Botão "+" flutuante em todas as telas: abre uma gaveta com o formulário (conta fixa, parcelada ou investimento) e salva sem trocar de tela
+- [ ] 8.2 Notificações de vencimento ("Aluguel vence amanhã"); no iPhone, só a partir do iOS 16.4
+- [ ] 8.3 Marcar a próxima conta como paga direto do Início (botão "Paguei" ou deslizar)
+- [ ] 8.4 Gastos do dia a dia (mercado, gasolina...) com categoria e quanto sobra no mês em tempo real
+
+*Cara de app*
+
+- [ ] 8.5 Atalhos ao segurar o ícone ("Nova conta", "Contas do mês"), no Android
+- [ ] 8.6 Gestos: deslizar para editar ou excluir e puxar para baixo para atualizar os índices
+- [ ] 8.7 Vibração leve ao marcar uma conta como paga ou ao salvar (só no Android)
+- [ ] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita
+- [ ] 8.9 Aviso "nova versão disponível" com botão Atualizar
+
+*Segurança e dados*
+
+- [ ] 8.10 Bloqueio ao abrir o app, com digital, rosto ou PIN
+- [ ] 8.11 Botão 👁 para esconder os valores (R$ •••••)
+- [ ] 8.12 Lembrete de backup no Início após 30 dias, com o botão de exportar ali mesmo
+- [ ] 8.13 Backup automático no Google Drive (exige login do Google)
+
+*Visual e informação*
+
+- [ ] 8.14 Início com mini-gráfico de quanto já pagou e quanto falta no mês, e o progresso das metas
+- [ ] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento
+- [ ] 8.16 Widget na tela inicial: não é possível em PWA, só em app nativo
+
+## 9. Decisões tomadas
+
+Respostas de 03 e 04/12/2026, já aplicadas nas seções acima.
+
+- [x] Investimentos entram no saldo do mês como saída, igual às contas? Sim: o aporte mensal sai do saldo.
+- [x] As horas esperadas mudam a cada mês? Sim: são informadas mês a mês.
+- [x] Contas variáveis (luz e água mudam de valor) precisam de um valor por mês? Sim: valor previsto + valor real do mês.
+- [x] Marcar uma conta como paga faz parte do MVP? Sim, na Fase 4.
+- [x] Como é definida a data da aposentadoria? Não há data-alvo: o app calcula quanto falta pelas regras do INSS, com data de nascimento, sexo e tempo de contribuição em anos e meses.
+- [x] De onde vem a porcentagem de cada investimento? Dos índices do Banco Central; o usuário escolhe banco e tipo e pode informar a taxa contratada (opcional).
+- [x] A projeção da aposentadoria considera rendimento? Sim: juros compostos à taxa atual; o valor sem rendimento aparece em tamanho menor.
+- [x] Como funcionam as metas? Cada investimento pode ter meta de valor, de data ou as duas; o dinheiro fica no banco escolhido rendendo pela taxa atual.
