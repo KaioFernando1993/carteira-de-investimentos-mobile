@@ -8,6 +8,7 @@ import { useDados } from '../utils/DadosContext.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { calcularSalarioMes, categoriaGasto, formatarReais, formatarTempo, horasDoMes, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
 import { exportarBackup, lerBackup, ultimoBackup } from '../utils/backup.js'
+import { ativarAvisos, avisosSuportados, desativarAvisos, lerConfigAvisos, permissaoAvisos, testarAviso } from '../utils/avisos.js'
 import './Lancamentos.css'
 
 export default function Lancamentos() {
@@ -85,6 +86,7 @@ export default function Lancamentos() {
       </Card>
 
       <DadosAposentadoria />
+      <AvisosVencimento />
       <Backup />
     </div>
   )
@@ -324,6 +326,77 @@ function Backup() {
         <button className="botao" onClick={exportar}>Exportar backup</button>
         <button className="botao-secundario" onClick={() => entrada.current?.click()}>Restaurar backup</button>
         <input ref={entrada} type="file" accept="application/json,.json" onChange={importar} hidden />
+      </div>
+      {mensagem && <p className={mensagem.tipo === 'erro' ? 'formulario-erro' : 'salvo'}>{mensagem.texto}</p>}
+    </Card>
+  )
+}
+
+// Avisos de vencimento (8.2): ligar, testar e desligar. Avisa as contas que vencem no dia.
+function AvisosVencimento() {
+  const { dados } = useDados()
+  const [config, setConfig] = useState(lerConfigAvisos)
+  const [permissao, setPermissao] = useState(permissaoAvisos)
+  const [mensagem, setMensagem] = useState(null) // { tipo: 'ok' | 'erro', texto }
+  const ligado = config.ativo && permissao === 'granted'
+
+  async function ativar() {
+    setMensagem(null)
+    const r = await ativarAvisos(dados)
+    setPermissao(permissaoAvisos())
+    setConfig(lerConfigAvisos())
+    if (r === 'granted') setMensagem({ tipo: 'ok', texto: 'Avisos ligados.' })
+    else if (r === 'denied') setMensagem({ tipo: 'erro', texto: 'As notificações foram bloqueadas. Libere nas configurações do celular para este app.' })
+    else setMensagem({ tipo: 'erro', texto: 'Os avisos não foram ligados. Toque em "Ativar avisos" e escolha "Permitir".' })
+  }
+
+  async function desligar() {
+    await desativarAvisos(dados)
+    setConfig(lerConfigAvisos())
+    setMensagem({ tipo: 'ok', texto: 'Avisos desligados.' })
+  }
+
+  async function testar() {
+    try {
+      await testarAviso()
+      setMensagem({ tipo: 'ok', texto: 'Aviso de teste enviado. Ele deve aparecer na barra de notificações.' })
+    } catch {
+      setMensagem({ tipo: 'erro', texto: 'Não foi possível mostrar o aviso de teste.' })
+    }
+  }
+
+  if (!avisosSuportados()) {
+    return (
+      <Card titulo="Avisos de vencimento" className="secao">
+        <p className="previa">
+          Este navegador não permite avisos. No iPhone, instale o app na tela inicial (Compartilhar → Adicionar à Tela de Início),
+          com iOS 16.4 ou mais novo, e abra por lá.
+        </p>
+      </Card>
+    )
+  }
+
+  return (
+    <Card titulo="Avisos de vencimento" className="secao">
+      <p className="previa">
+        Receba um aviso no celular no dia em que uma conta vence. Se houver mais de uma no dia, chega um aviso só com todas
+        elas. O app confere ao ser aberto; no Android, com o app instalado, também confere sozinho cerca de uma vez por dia.
+      </p>
+      <div className="form-simples avisos-config">
+        {permissao === 'denied' && (
+          <p className="aviso aviso-alerta">As notificações estão bloqueadas para este app. Libere nas configurações do celular.</p>
+        )}
+        <div className="form-acoes backup-acoes">
+          {ligado ? (
+            <>
+              <span className="salvo">✓ Avisos ligados</span>
+              <button className="botao-secundario" onClick={testar}>Testar aviso</button>
+              <button className="botao-secundario" onClick={desligar}>Desligar</button>
+            </>
+          ) : (
+            <button className="botao" onClick={ativar} disabled={permissao === 'denied'}>Ativar avisos</button>
+          )}
+        </div>
       </div>
       {mensagem && <p className={mensagem.tipo === 'erro' ? 'formulario-erro' : 'salvo'}>{mensagem.texto}</p>}
     </Card>

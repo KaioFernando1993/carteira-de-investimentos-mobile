@@ -37,6 +37,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // Avisos de vencimento (8.2): código próprio dentro do service worker.
+        importScripts: ['sw-avisos.js'],
         // Índices do Banco Central: tenta a internet; sem conexão, usa a última resposta.
         runtimeCaching: [
           {

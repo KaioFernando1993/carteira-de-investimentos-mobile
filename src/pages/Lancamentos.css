@@ -21,3 +21,5 @@
 .ancora-form { scroll-margin-top: 76px; }
 .backup-acoes { flex-wrap: wrap; margin-top: 8px; }
 .aviso.aviso-alerta { color: var(--negativo); }
+.avisos-config { max-width: 420px; margin-top: 12px; }
+.botao:disabled { opacity: 0.5; cursor: not-allowed; }

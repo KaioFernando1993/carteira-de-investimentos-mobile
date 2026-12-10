@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { carregarDados, gerarId, salvarDados } from './storage.js'
 import { mesDe } from './calculos.js'
+import { atualizarAvisos } from './avisos.js'
 
 const DadosContext = createContext(null)
 
@@ -11,6 +12,8 @@ export function DadosProvider({ children }) {
 
   useEffect(() => {
     salvarDados(dados)
+    // Mantém a lista dos avisos de vencimento em dia (e confere se há aviso a mostrar).
+    atualizarAvisos(dados)
   }, [dados])
 
   const acoes = {

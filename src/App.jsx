@@ -9,6 +9,7 @@ import Investimentos from './pages/Investimentos.jsx'
 import Contas from './pages/Contas.jsx'
 import { DadosProvider } from './utils/DadosContext.jsx'
 import { PrivacidadeContext, definirValoresOcultos, valoresOcultos } from './utils/privacidade.js'
+import { atualizarOcultarNosAvisos } from './utils/avisos.js'
 
 export default function App() {
   // Fica aqui no topo para que, ao esconder/mostrar os valores, todas as telas
@@ -18,6 +19,7 @@ export default function App() {
     oculto,
     alternar() {
       definirValoresOcultos(!oculto)
+      atualizarOcultarNosAvisos(!oculto) // o aviso de vencimento também esconde o valor
       setOculto(!oculto)
     },
   }
