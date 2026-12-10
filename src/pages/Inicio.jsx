@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
@@ -15,7 +16,7 @@ export default function Inicio() {
 
   return (
     <div className="inicio">
-      <h1>{nome ? `Olá, ${nome}!` : 'Olá!'}</h1>
+      <TituloPagina>{nome ? `Olá, ${nome}!` : 'Olá!'}</TituloPagina>
       <p className="subtitulo">
         {nome ? `Seu resumo de ${nomeDoMes(mes).toLowerCase()}.` : <>Comece cadastrando seu nome e salário em <Link to="/lancamentos">Lançamentos</Link>.</>}
       </p>

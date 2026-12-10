@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import TituloPagina from '../components/TituloPagina.jsx'
 import Card from '../components/Card.jsx'
 import Formulario from '../components/Formulario.jsx'
 import ListaItens from '../components/ListaItens.jsx'
@@ -38,7 +39,7 @@ export default function Lancamentos() {
 
   return (
     <div>
-      <h1>Gerenciar lançamentos</h1>
+      <TituloPagina>Gerenciar lançamentos</TituloPagina>
       <p className="subtitulo">Cadastre seu salário, horas, contas e investimentos.</p>
 
       <div className="grade-2 secao">

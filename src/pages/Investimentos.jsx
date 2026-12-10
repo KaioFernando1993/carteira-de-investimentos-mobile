@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link } from 'react-router-dom'
+import TituloPagina from '../components/TituloPagina.jsx'
 import Card from '../components/Card.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { distribuicaoInvestimentos, estimativaAposentadoria, evolucaoDoMes, formatarReais, formatarTempo, mesDe, nomeDoMes, situacaoMeta, somarMeses, tempoAposentadoria } from '../utils/calculos.js'
+import { distribuicaoInvestimentos, estimativaAposentadoria, evolucaoDoMes, formatarReais, formatarReaisCurto, formatarTempo, mesDe, nomeDoMes, situacaoMeta, somarMeses, tempoAposentadoria } from '../utils/calculos.js'
 import ResumoMeta from '../components/ResumoMeta.jsx'
 import { formatarPct } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
@@ -84,7 +85,7 @@ export default function Investimentos() {
 
   return (
     <div className="investimentos">
-      <h1>Investimentos</h1>
+      <TituloPagina>Investimentos</TituloPagina>
       <p className="subtitulo">
         {dados.investimentos.length > 0 ? `Total investido: ${formatarReais(totalInvestido)}` : 'Nenhum investimento cadastrado ainda.'}
       </p>
@@ -181,13 +182,6 @@ function Aposentadoria() {
   )
 }
 
-const reaisCurto = (v) =>
-  Math.abs(v) >= 1e6
-    ? `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
-    : Math.abs(v) >= 1000
-      ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
-      : `R$ ${Math.round(v)}`
-
 // Projeção dos investimentos de aposentadoria com juros compostos à taxa atual.
 function EstimativaAposentadoria() {
   const { dados } = useDados()
@@ -225,7 +219,7 @@ function EstimativaAposentadoria() {
                 <LineChart data={e.serie} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid vertical={false} />
                   <XAxis dataKey="rotulo" tickLine={false} minTickGap={16} />
-                  <YAxis tickFormatter={reaisCurto} width={80} axisLine={false} tickLine={false} />
+                  <YAxis tickFormatter={formatarReaisCurto} width={80} axisLine={false} tickLine={false} />
                   <Tooltip formatter={(v, nome) => [formatarReais(v), nome]} labelFormatter={(l) => `Ano ${l}`} />
                   <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
                   <Line name="Com juros" type="monotone" dataKey="comJuros" stroke="var(--serie-1)" strokeWidth={2} dot={false} activeDot={{ r: 5 }} />

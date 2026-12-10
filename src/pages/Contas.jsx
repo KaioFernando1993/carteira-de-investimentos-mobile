@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { formatarData, formatarReais, mesDe, nomeDoMes, resumoDoMes, somarMeses } from '../utils/calculos.js'
+import { formatarData, formatarReais, formatarReaisCurto, mesDe, nomeDoMes, resumoDoMes, somarMeses } from '../utils/calculos.js'
 import './Contas.css'
-
-const reaisCurto = (v) => (Math.abs(v) >= 1000 ? `R$ ${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : `R$ ${v}`)
 
 export default function Contas() {
   const { dados, atualizarContaMes } = useDados()
@@ -27,7 +26,7 @@ export default function Contas() {
 
   return (
     <div>
-      <h1>Contas</h1>
+      <TituloPagina>Contas</TituloPagina>
 
       <div className="seletor-mes">
         <button className="botao-secundario" onClick={() => setMes(somarMeses(mes, -1))} aria-label="Mês anterior">‹</button>
@@ -96,7 +95,7 @@ export default function Contas() {
             <BarChart data={historico} barGap={2} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="mes" tickLine={false} />
-              <YAxis tickFormatter={reaisCurto} width={72} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={formatarReaisCurto} width={72} axisLine={false} tickLine={false} />
               <Tooltip formatter={(v) => formatarReais(v)} cursor={{ fill: 'var(--grade)', opacity: 0.5 }} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} />
               <Bar dataKey="Salário" fill="var(--serie-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />

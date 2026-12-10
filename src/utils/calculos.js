@@ -1,5 +1,6 @@
 // Regras de negócio e fórmulas (seção 4 do escopo).
 import { rendimentoAtual, valorFuturo } from './rendimento.js'
+import { valoresOcultos } from './privacidade.js'
 
 // ---------- Datas e meses (formato 'AAAA-MM') ----------
 
@@ -37,8 +38,21 @@ export function dataVencimento(mes, dia) {
 
 const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 })
 
+// Com os valores escondidos (botão 👁), mostra "R$ •••••" no lugar do número.
+export const VALOR_OCULTO = 'R$ •••••'
+
 export function formatarReais(valor) {
+  if (valoresOcultos()) return VALOR_OCULTO
   return moeda.format(Number(valor) || 0)
+}
+
+// Versão curta para os eixos dos gráficos: "R$ 1,5 mil", "R$ 2,3 mi".
+export function formatarReaisCurto(v) {
+  if (valoresOcultos()) return 'R$ •••'
+  const num = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+  if (Math.abs(v) >= 1e6) return `R$ ${num(v / 1e6)} mi`
+  if (Math.abs(v) >= 1000) return `R$ ${num(v / 1000)} mil`
+  return `R$ ${Math.round(v)}`
 }
 
 export function formatarData(data) {
