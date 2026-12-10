@@ -281,7 +281,7 @@ Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/ca
 
 **Fase 8 — Melhorias do app de celular (ideias)**
 
-Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto); depois 8.4 e 8.2.
+Faltam 8.5, 8.7, 8.10 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
 
 *Uso no dia a dia*
 
@@ -293,23 +293,18 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 *Cara de app*
 
 - [ ] 8.5 Atalhos ao segurar o ícone ("Nova conta", "Contas do mês"), no Android
-- [ ] 8.6 Gestos: deslizar para editar ou excluir e puxar para baixo para atualizar os índices
 - [ ] 8.7 Vibração leve ao marcar uma conta como paga ou ao salvar (só no Android)
 - [x] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita (centavos pela direita, como nos apps de banco)
-- [ ] 8.9 Aviso "nova versão disponível" com botão Atualizar
 
 *Segurança e dados*
 
 - [ ] 8.10 Bloqueio ao abrir o app, com digital, rosto ou PIN
 - [x] 8.11 Botão 👁 ao lado do título de todas as telas para esconder os valores (R$ •••••) no app todo, lembrado entre aberturas
-- [ ] 8.12 Lembrete de backup no Início após 30 dias, com o botão de exportar ali mesmo
-- [ ] 8.13 Backup automático no Google Drive (exige login do Google)
 
 *Visual e informação*
 
 - [ ] 8.14 Início com mini-gráfico de quanto já pagou e quanto falta no mês, e o progresso das metas
 - [x] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento (cores por situação; tocar no dia mostra as contas; dá para minimizar)
-- [ ] 8.16 Widget na tela inicial: não é possível em PWA, só em app nativo
 
 ## 9. Decisões tomadas
 
