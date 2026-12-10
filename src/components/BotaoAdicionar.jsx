@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Formulario from './Formulario.jsx'
+import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import './BotaoAdicionar.css'
 
@@ -9,8 +10,8 @@ export default function BotaoAdicionar() {
   const { adicionarConta, adicionarInvestimento } = useDados()
   const dialogo = useRef(null)
   const [aberto, setAberto] = useState(false)
+  const avisar = useAviso()
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
-  const [aviso, setAviso] = useState('')
 
   useEffect(() => {
     const d = dialogo.current
@@ -22,13 +23,6 @@ export default function BotaoAdicionar() {
     if (!aberto && d.open) d.close()
   }, [aberto])
 
-  // Some com o aviso "adicionada" depois de alguns segundos.
-  useEffect(() => {
-    if (!aviso) return
-    const t = setTimeout(() => setAviso(''), 2500)
-    return () => clearTimeout(t)
-  }, [aviso])
-
   function abrir() {
     setVez((v) => v + 1)
     setAberto(true)
@@ -37,13 +31,13 @@ export default function BotaoAdicionar() {
   function salvarConta(conta) {
     adicionarConta(conta)
     setAberto(false)
-    setAviso(`Conta "${conta.nome}" adicionada`)
+    avisar(`Conta "${conta.nome}" adicionada`)
   }
 
   function salvarInvestimento(inv) {
     adicionarInvestimento(inv)
     setAberto(false)
-    setAviso(`Investimento "${inv.nome}" adicionado`)
+    avisar(`Investimento "${inv.nome}" adicionado`)
   }
 
   return (
@@ -72,10 +66,6 @@ export default function BotaoAdicionar() {
           {aberto && <Formulario key={vez} onSalvarConta={salvarConta} onSalvarInvestimento={salvarInvestimento} />}
         </div>
       </dialog>
-
-      <div className="aviso-flutuante" role="status" aria-live="polite">
-        {aviso && <span>✓ {aviso}</span>}
-      </div>
     </>
   )
 }

@@ -7,3 +7,14 @@
 .link-acao:hover { text-decoration: underline; }
 .inicio .aviso { margin-top: 12px; }
 .inicio a { color: var(--primaria); }
+
+/* Botão "Paguei" e valor real da conta variável */
+.proxima-acoes { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.proxima-valor-real { flex: 1 1 180px; }
+.botao.botao-paguei { padding: 11px 20px; background: var(--positivo); }
+.card-alerta .botao.botao-paguei { background: var(--negativo); }
+/* No modo escuro as cores são claras: texto escuro para ler bem */
+[data-tema='escuro'] .botao.botao-paguei { color: #111; }
+@media (max-width: 640px) {
+  .botao-paguei { flex: 1 1 100%; }
+}

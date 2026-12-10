@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Card, { CardValor } from '../components/Card.jsx'
+import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, resumoDoMes } from '../utils/calculos.js'
 import './Inicio.css'
@@ -20,17 +22,8 @@ export default function Inicio() {
 
       <Card titulo={proxima?.atrasada ? 'Conta atrasada' : 'Próxima conta a pagar'} destaque={proxima?.atrasada ? 'alerta' : undefined} className="secao">
         {proxima ? (
-          <div className="proxima-conta">
-            <div>
-              <strong className="proxima-nome">{proxima.conta.nome}</strong>
-              <span className="proxima-data">
-                {proxima.atrasada ? 'Venceu em ' : 'Vence em '}
-                {formatarData(proxima.vencimento)}
-                {proxima.parcelaAtual && ` · parcela ${proxima.parcelaAtual}/${proxima.conta.totalParcelas}`}
-              </span>
-            </div>
-            <strong className="proxima-valor">{formatarReais(proxima.valor)}</strong>
-          </div>
+          // A "key" faz o campo de valor recomeçar quando a próxima conta muda.
+          <ProximaConta key={`${proxima.conta.id}-${proxima.mes}`} proxima={proxima} />
         ) : (
           <p className="vazio">Nenhuma conta pendente. 🎉</p>
         )}
@@ -55,5 +48,59 @@ export default function Inicio() {
         </p>
       )}
     </div>
+  )
+}
+
+// Próxima conta com o botão "Paguei". Na conta variável dá para informar o valor real antes.
+function ProximaConta({ proxima }) {
+  const { atualizarContaMes } = useDados()
+  const avisar = useAviso()
+  const { conta, mes } = proxima
+  const [valorReal, setValorReal] = useState(proxima.valorReal)
+
+  function pagar() {
+    const mudancas = { pago: true }
+    if (conta.variavel) mudancas.valorReal = valorReal
+    atualizarContaMes(conta.id, mes, mudancas)
+    avisar(`${conta.nome} marcada como paga`, {
+      rotulo: 'Desfazer',
+      // Volta como estava antes, inclusive o valor real.
+      acao: () => atualizarContaMes(conta.id, mes, { pago: false, valorReal: proxima.valorReal }),
+    })
+  }
+
+  return (
+    <>
+      <div className="proxima-conta">
+        <div>
+          <strong className="proxima-nome">{conta.nome}</strong>
+          <span className="proxima-data">
+            {proxima.atrasada ? 'Venceu em ' : 'Vence em '}
+            {formatarData(proxima.vencimento)}
+            {proxima.parcelaAtual && ` · parcela ${proxima.parcelaAtual}/${conta.totalParcelas}`}
+          </span>
+        </div>
+        <strong className="proxima-valor">{formatarReais(conta.variavel && valorReal !== '' ? valorReal : proxima.valor)}</strong>
+      </div>
+      <div className="proxima-acoes">
+        {conta.variavel && (
+          <label className="campo proxima-valor-real">
+            Valor real (previsto {formatarReais(conta.valor)})
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              placeholder={String(conta.valor)}
+              value={valorReal}
+              onChange={(e) => setValorReal(e.target.value)}
+            />
+          </label>
+        )}
+        <button className="botao botao-paguei" onClick={pagar}>
+          ✓ Paguei
+        </button>
+      </div>
+    </>
   )
 }

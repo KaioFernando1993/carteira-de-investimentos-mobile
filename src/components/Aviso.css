@@ -1,0 +1,43 @@
+.aviso-flutuante {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+}
+.aviso-caixa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--superficie);
+  font-size: 0.9rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  animation: aviso-entra 0.2s ease-out;
+}
+.aviso-caixa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-caixa button {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--primaria);
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-tema='escuro'] .aviso-caixa button { color: #1d6fcc; }
+@keyframes aviso-entra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso-caixa { animation: none; }
+}
+/* Celular: acima do menu de baixo e do botão + */
+@media (max-width: 640px) {
+  .aviso-flutuante { bottom: calc(64px + 88px + env(safe-area-inset-bottom)); }
+}

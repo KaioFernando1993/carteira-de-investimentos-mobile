@@ -49,37 +49,12 @@
 }
 .gaveta-fechar:hover { background: var(--fundo); color: var(--texto); }
 
-/* Aviso "Conta adicionada" */
-.aviso-flutuante {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 30;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.aviso-flutuante span {
-  display: block;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--texto);
-  color: var(--superficie);
-  font-size: 0.9rem;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  animation: aviso-entra 0.2s ease-out;
-}
-@keyframes aviso-entra {
-  from { opacity: 0; transform: translateY(8px); }
-}
-
 /* Celular: botão acima do menu de baixo e gaveta saindo de baixo da tela */
 @media (max-width: 640px) {
   .fab {
     right: calc(16px + env(safe-area-inset-right));
     bottom: calc(64px + 16px + env(safe-area-inset-bottom));
   }
-  .aviso-flutuante { bottom: calc(64px + 88px + env(safe-area-inset-bottom)); }
 
   .gaveta {
     width: 100%;
@@ -109,5 +84,5 @@
   from { transform: translateY(100%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gaveta, .aviso-flutuante span { animation: none; }
+  .gaveta { animation: none; }
 }
