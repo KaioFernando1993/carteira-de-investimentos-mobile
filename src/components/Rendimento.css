@@ -1,0 +1,3 @@
+.item-rendimento { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
+.item-rendimento strong { color: var(--positivo); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.item-rendimento small { color: var(--texto-2); font-size: 0.75rem; }

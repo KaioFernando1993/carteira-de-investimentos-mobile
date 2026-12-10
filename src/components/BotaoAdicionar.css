@@ -21,68 +21,10 @@
 .fab:active { transform: scale(0.94); }
 .fab:focus-visible { outline: 3px solid var(--primaria); outline-offset: 3px; }
 
-/* Gaveta com o formulário */
-.gaveta {
-  width: min(560px, 100%);
-  max-width: 100%;
-  max-height: 90vh;
-  padding: 0;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  background: var(--superficie);
-  color: var(--texto);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-}
-.gaveta::backdrop { background: rgba(0, 0, 0, 0.45); }
-.gaveta-conteudo { padding: 16px 20px 20px; }
-.gaveta-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.gaveta-topo h2 { margin: 0; }
-.gaveta-fechar {
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--texto-2);
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-.gaveta-fechar:hover { background: var(--fundo); color: var(--texto); }
-
-/* Celular: botão acima do menu de baixo e gaveta saindo de baixo da tela */
+/* Celular: botão acima do menu de baixo */
 @media (max-width: 640px) {
   .fab {
     right: calc(16px + env(safe-area-inset-right));
     bottom: calc(64px + 16px + env(safe-area-inset-bottom));
   }
-
-  .gaveta {
-    width: 100%;
-    margin: auto 0 0;
-    max-height: 88vh;
-    border: none;
-    border-radius: 18px 18px 0 0;
-    animation: gaveta-sobe 0.22s ease-out;
-  }
-  .gaveta-conteudo {
-    padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
-  }
-  /* "Alça" no topo, como nas gavetas dos apps */
-  .gaveta-conteudo::before {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 4px;
-    margin: 0 auto 10px;
-    border-radius: 2px;
-    background: var(--borda);
-  }
-  .gaveta .botao { width: 100%; padding: 12px 16px; }
-  .gaveta .formulario-acoes { flex-direction: column; }
-}
-@keyframes gaveta-sobe {
-  from { transform: translateY(100%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gaveta { animation: none; }
 }

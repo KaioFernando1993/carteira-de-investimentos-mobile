@@ -42,11 +42,14 @@ o web: pergunte se o Kaio quer levar para o outro também.
 
 ```
 src/
-  components/  Menu (barra inferior no celular), Card, Formulario, ListaItens, ResumoMeta,
-               BotaoAdicionar (botão + e gaveta), Aviso (avisos com "Desfazer"),
+  components/  Menu (4 abas; barra inferior no celular), Card, Formulario, ResumoMeta, Rendimento,
+               Gaveta (janela que sobe de baixo, reaproveitada), BotaoAdicionar (botão +),
+               EdicaoItens (botões ✏️/🗑️ + gaveta de edição, excluir com Desfazer),
+               GavetaHoras (horas do mês, aberta pelo card do salário), Aviso (avisos com "Desfazer"),
                TituloPagina (título de cada tela + botão 👁), CampoReais (valor em R$ formatado),
                Calendario (vencimentos do mês, na tela Contas)
-  pages/       Inicio, Lancamentos (inclui card de Backup), Investimentos, Contas
+  pages/       Inicio, Contas, Investimentos, Ajustes (meus dados, aposentadoria, avisos, backup, aparência)
+               A antiga tela Lançamentos saiu: cadastro pelo +, edição nas listas; #/lancamentos leva a #/ajustes.
   utils/
     calculos.js     salário, contas do mês, próxima conta, INSS, aposentadoria, evolução, metas
     rendimento.js   bancos, tipos, indexadores, taxa atual, valor futuro
@@ -54,7 +57,7 @@ src/
     storage.js      leitura, gravação e migrações
     DadosContext.jsx  estado global + ações
     backup.js       exportar e importar .json, armazenamento persistente
-    tema.js
+    tema.js         tema claro/escuro/automático (TemaContext, usado pelo App e por Ajustes)
     privacidade.js  esconder os valores (botão 👁)
     avisos.js       avisos de vencimento (lado do app)
 public/sw-avisos.js  avisos de vencimento dentro do service worker (importScripts no vite.config.js)

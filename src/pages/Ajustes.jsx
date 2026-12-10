@@ -1,93 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import Card from '../components/Card.jsx'
-import Formulario from '../components/Formulario.jsx'
-import ListaItens from '../components/ListaItens.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { useAviso } from '../components/Aviso.jsx'
-import { calcularSalarioMes, categoriaGasto, formatarReais, formatarTempo, horasDoMes, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
+import { formatarTempo, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
 import { exportarBackup, lerBackup, ultimoBackup } from '../utils/backup.js'
 import { ativarAvisos, avisosSuportados, desativarAvisos, lerConfigAvisos, permissaoAvisos, testarAviso } from '../utils/avisos.js'
-import './Lancamentos.css'
+import { useTema } from '../utils/tema.js'
+import './Ajustes.css'
 
-export default function Lancamentos() {
-  const d = useDados()
-  const { dados } = d
-  const avisar = useAviso()
-  // Item em edição: { tipo: 'conta' | 'investimento', item } ou null.
-  const [editando, setEditando] = useState(null)
-  const formRef = useRef(null)
-
-  function editar(tipo, item) {
-    setEditando({ tipo, item })
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  function salvarConta(conta, id) {
-    if (id) d.editarConta(id, conta)
-    else d.adicionarConta(conta)
-    setEditando(null)
-  }
-
-  function salvarInvestimento(inv, id) {
-    if (id) d.editarInvestimento(id, inv)
-    else d.adicionarInvestimento(inv)
-    setEditando(null)
-  }
-
-  function salvarGasto(gasto) {
-    d.adicionarGasto(gasto)
-    avisar(`Gasto de ${formatarReais(gasto.valor)} em ${categoriaGasto(gasto.categoria).nome} adicionado`)
-  }
-
-  function excluir(acao, id) {
-    acao(id)
-    if (editando?.item.id === id) setEditando(null)
-  }
-
+// Ajustes: o que se configura uma vez e muda pouco.
+// Os lançamentos do dia a dia (gastos, contas, investimentos) ficam no botão +.
+export default function Ajustes() {
   return (
     <div>
-      <TituloPagina>Gerenciar lançamentos</TituloPagina>
-      <p className="subtitulo">Cadastre seu salário, horas, gastos, contas e investimentos.</p>
+      <TituloPagina>Ajustes</TituloPagina>
+      <p className="subtitulo">Seus dados, aposentadoria, avisos, backup e aparência.</p>
 
-      <div className="grade-2 secao">
-        <DadosUsuario />
-        <HorasDoMes />
-      </div>
-
-      <div ref={formRef} className="ancora-form">
-        <Card
-          titulo={editando ? `Editar ${editando.tipo === 'conta' ? 'conta' : 'investimento'}: ${editando.item.nome}` : 'Novo lançamento'}
-          destaque={editando ? 'edicao' : undefined}
-          className="secao"
-        >
-          <Formulario
-            key={editando ? editando.item.id : 'novo'}
-            editando={editando}
-            onSalvarConta={salvarConta}
-            onSalvarInvestimento={salvarInvestimento}
-            onSalvarGasto={salvarGasto}
-            onCancelar={() => setEditando(null)}
-          />
-        </Card>
-      </div>
-
-      <Card titulo="Cadastrados" className="secao">
-        <ListaItens
-          contas={dados.contas}
-          investimentos={dados.investimentos}
-          editandoId={editando?.item.id}
-          onEditarConta={(c) => editar('conta', c)}
-          onEditarInvestimento={(i) => editar('investimento', i)}
-          onExcluirConta={(id) => excluir(d.excluirConta, id)}
-          onExcluirInvestimento={(id) => excluir(d.excluirInvestimento, id)}
-        />
-      </Card>
-
+      <DadosUsuario />
       <DadosAposentadoria />
       <AvisosVencimento />
       <Backup />
+      <Aparencia />
     </div>
   )
 }
@@ -106,7 +40,7 @@ function DadosUsuario() {
   }
 
   return (
-    <Card titulo="Seus dados">
+    <Card titulo="Meus dados" className="secao">
       <form className="form-simples" onSubmit={enviar}>
         <label className="campo">
           Nome
@@ -116,79 +50,12 @@ function DadosUsuario() {
           Salário base (R$)
           <CampoReais value={salario} onChange={setSalario} />
         </label>
+        <p className="aviso">O salário de cada mês sai das horas trabalhadas: toque em "Salário do mês" na tela Contas.</p>
         <div className="form-acoes">
           <button className="botao" type="submit">Salvar</button>
           {salvo && <span className="salvo">Salvo ✓</span>}
         </div>
       </form>
-    </Card>
-  )
-}
-
-function HorasDoMes() {
-  const { dados, salvarHoras, excluirHoras } = useDados()
-  const [mes, setMes] = useState(mesDe())
-  const [esperadas, setEsperadas] = useState('')
-  const [trabalhadas, setTrabalhadas] = useState('')
-
-  // Ao trocar de mês, carrega as horas já salvas daquele mês.
-  useEffect(() => {
-    const h = horasDoMes(dados, mes)
-    setEsperadas(h ? h.horasEsperadas : '')
-    setTrabalhadas(h ? h.horasTrabalhadas : '')
-  }, [mes]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const previa = calcularSalarioMes(dados.usuario.salarioBase, Number(esperadas), Number(trabalhadas) || 0)
-
-  function enviar(e) {
-    e.preventDefault()
-    if (!mes || !(Number(esperadas) > 0)) return
-    salvarHoras({ mes, horasEsperadas: Number(esperadas), horasTrabalhadas: Number(trabalhadas) || 0 })
-  }
-
-  return (
-    <Card titulo="Horas do mês">
-      <form className="form-simples" onSubmit={enviar}>
-        <label className="campo">
-          Mês
-          <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} />
-        </label>
-        <div className="linha-2">
-          <label className="campo">
-            Horas esperadas
-            <input type="number" min="0" step="0.5" value={esperadas} onChange={(e) => setEsperadas(e.target.value)} />
-          </label>
-          <label className="campo">
-            Horas trabalhadas
-            <input type="number" min="0" step="0.5" value={trabalhadas} onChange={(e) => setTrabalhadas(e.target.value)} />
-          </label>
-        </div>
-        {Number(esperadas) > 0 && (
-          <p className="previa">
-            {formatarReais(dados.usuario.salarioBase / Number(esperadas))}/hora → salário do mês <strong>{formatarReais(previa)}</strong>
-          </p>
-        )}
-        <div className="form-acoes">
-          <button className="botao" type="submit">Salvar horas</button>
-        </div>
-      </form>
-
-      {dados.horasMes.length > 0 && (
-        <ul className="lista-horas">
-          {dados.horasMes.map((h) => (
-            <li key={h.mes}>
-              <span>{nomeDoMes(h.mes)}</span>
-              <span className="lista-horas-det">
-                {h.horasTrabalhadas}/{h.horasEsperadas} h ·{' '}
-                {formatarReais(calcularSalarioMes(dados.usuario.salarioBase, h.horasEsperadas, h.horasTrabalhadas))}
-              </span>
-              <button className="botao-secundario botao-perigo" onClick={() => excluirHoras(h.mes)} aria-label={`Excluir horas de ${nomeDoMes(h.mes)}`}>
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </Card>
   )
 }
@@ -399,6 +266,38 @@ function AvisosVencimento() {
         </div>
       </div>
       {mensagem && <p className={mensagem.tipo === 'erro' ? 'formulario-erro' : 'salvo'}>{mensagem.texto}</p>}
+    </Card>
+  )
+}
+
+
+// Modo claro, escuro ou igual ao do celular.
+const OPCOES_TEMA = [
+  ['claro', '☀️', 'Claro'],
+  ['escuro', '🌙', 'Escuro'],
+  ['sistema', '📱', 'Automático'],
+]
+
+function Aparencia() {
+  const { escolha, definir } = useTema()
+  return (
+    <Card titulo="Aparência" className="secao">
+      <div className="opcoes-tema" role="radiogroup" aria-label="Tema do app">
+        {OPCOES_TEMA.map(([valor, icone, rotulo]) => (
+          <button
+            key={valor}
+            type="button"
+            role="radio"
+            aria-checked={escolha === valor}
+            className={escolha === valor ? 'selecionado' : ''}
+            onClick={() => definir(valor)}
+          >
+            <span aria-hidden="true">{icone}</span>
+            {rotulo}
+          </button>
+        ))}
+      </div>
+      <p className="aviso">No automático, o app segue o modo claro ou escuro do celular.</p>
     </Card>
   )
 }

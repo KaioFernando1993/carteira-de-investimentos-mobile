@@ -95,6 +95,20 @@ export function contaAtivaNoMes(conta, mes) {
   return true
 }
 
+// Contas parceladas que já terminaram antes do mês escolhido, com o mês da última parcela.
+// Aparecem em cinza no fim da lista da tela Contas e não entram na soma do mês.
+export function contasEncerradas(dados, mes) {
+  return dados.contas
+    .filter((c) => c.tipo === 'parcelada')
+    .map((conta) => {
+      const restantes = parcelasRestantes(conta)
+      return { conta, fim: somarMeses(conta.mesInicio, restantes - 1), indice: mesesEntre(conta.mesInicio, mes), restantes }
+    })
+    .filter((x) => x.indice >= 0 && x.indice >= x.restantes)
+    .map(({ conta, fim }) => ({ conta, fim }))
+    .sort((a, b) => b.fim.localeCompare(a.fim))
+}
+
 export function registroDoMes(dados, contaId, mes) {
   return dados.contasMes.find((r) => r.contaId === contaId && r.mes === mes) || null
 }

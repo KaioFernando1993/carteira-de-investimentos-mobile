@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import Gaveta from './Gaveta.jsx'
 import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
@@ -10,19 +11,8 @@ import './BotaoAdicionar.css'
 export default function BotaoAdicionar() {
   const { adicionarConta, adicionarInvestimento, adicionarGasto } = useDados()
   const avisar = useAviso()
-  const dialogo = useRef(null)
   const [aberto, setAberto] = useState(false)
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
-
-  useEffect(() => {
-    const d = dialogo.current
-    if (aberto && !d.open) {
-      d.showModal()
-      // Já deixa o primeiro campo pronto para digitar (o valor, no gasto).
-      d.querySelector('[data-foco], input[type="text"]')?.focus()
-    }
-    if (!aberto && d.open) d.close()
-  }, [aberto])
 
   function abrir() {
     setVez((v) => v + 1)
@@ -56,32 +46,15 @@ export default function BotaoAdicionar() {
         </svg>
       </button>
 
-      <dialog
-        ref={dialogo}
-        className="gaveta"
-        aria-labelledby="gaveta-titulo"
-        onClose={() => setAberto(false)}
-        // Tocar fora da gaveta (no fundo escuro) fecha.
-        onClick={(e) => e.target === e.currentTarget && setAberto(false)}
-      >
-        <div className="gaveta-conteudo">
-          <div className="gaveta-topo">
-            <h2 id="gaveta-titulo">Novo lançamento</h2>
-            <button className="gaveta-fechar" onClick={() => setAberto(false)} aria-label="Fechar">
-              ✕
-            </button>
-          </div>
-          {aberto && (
-            <Formulario
-              key={vez}
-              tipoInicial="gasto"
-              onSalvarGasto={salvarGasto}
-              onSalvarConta={salvarConta}
-              onSalvarInvestimento={salvarInvestimento}
-            />
-          )}
-        </div>
-      </dialog>
+      <Gaveta aberto={aberto} onFechar={() => setAberto(false)} titulo="Novo lançamento">
+        <Formulario
+          key={vez}
+          tipoInicial="gasto"
+          onSalvarGasto={salvarGasto}
+          onSalvarConta={salvarConta}
+          onSalvarInvestimento={salvarInvestimento}
+        />
+      </Gaveta>
     </>
   )
 }

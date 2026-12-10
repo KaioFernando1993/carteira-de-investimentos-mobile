@@ -34,11 +34,11 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
-| RF19 | Modo claro e escuro | Botão no menu; a escolha fica salva e, sem escolha, segue o tema do sistema |
+| RF19 | Modo claro e escuro | Em Ajustes → Aparência (Claro, Escuro ou Automático); a escolha fica salva e, no automático, segue o tema do sistema |
 
 ## 3. Telas
 
-São quatro telas, ligadas por um menu de navegação presente em todas (no celular, o menu fica fixo embaixo). O menu tem o botão de modo claro/escuro. Toda tela tem o botão 👁 ao lado do título e o botão "+" flutuante.
+São quatro telas, ligadas por um menu de navegação presente em todas: Início, Contas, Investimentos e Ajustes (no celular, o menu fica fixo embaixo, com 4 abas do mesmo tamanho). Toda tela tem o botão 👁 ao lado do título e o botão "+" flutuante, que é por onde se cadastra tudo (gasto, conta ou investimento). Editar e excluir ficam na própria lista (✏️ e 🗑️): editar abre a mesma gaveta do "+", e excluir é na hora, com "Desfazer" no aviso.
 
 ### 3.1 Início (resumo)
 
@@ -48,27 +48,22 @@ São quatro telas, ligadas por um menu de navegação presente em todas (no celu
   - Botão "Paguei", com aviso e opção de desfazer; na conta variável, campo para o valor real antes de pagar
 - Card "Quanto sobra no mês": saldo, quanto dá para gastar por dia até o fim do mês e os gastos de hoje
 - Resumo do mês: salário calculado, total de contas, gastos do dia a dia e aportes
-- Aviso quando as horas do mês ainda não foram informadas
+- Tocar no card "Salário do mês" abre a gaveta das horas do mês
+- Aviso quando as horas do mês ainda não foram informadas, com o atalho "Informar horas"
 
-### 3.2 Gerenciar lançamentos
+### 3.2 Botão "+" (cadastro)
 
-- Seus dados: nome e salário base
-- Horas do mês: mês, horas esperadas e trabalhadas, com prévia do valor da hora e do salário; lista dos meses já informados
-- Formulário de lançamento: tipo (gasto, conta fixa, parcelada ou investimento), nome, valor, dia e parcelas
+- Formulário de lançamento numa gaveta que sobe de baixo, em qualquer tela, já no tipo gasto: gasto, conta fixa, parcelada ou investimento
   - Gasto: valor, categoria, descrição (opcional) e data (hoje, por padrão)
-  - O mesmo formulário abre pelo botão "+" flutuante, em qualquer tela, já no tipo gasto
   - Opção "conta variável" nas contas fixas
   - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal, prévia do rendimento atual
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
-- Lista de contas e investimentos com botões de editar e excluir; o formulário vira modo de edição
-- Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
-- Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
 - Campos em reais abrem o teclado numérico e formatam enquanto digita (1500 → R$ 15,00)
 
 ### 3.3 Investimentos
 
 - Índices do mercado hoje (Selic, CDI, IPCA 12 meses, poupança), com data de referência e botão Atualizar
-- Rentabilidade atual de cada investimento (% a.a. e a conta)
+- Meus investimentos: valor, rentabilidade atual (% a.a. e a conta), etiquetas Aposentadoria/Meta, e botões ✏️ e 🗑️
 - Metas: progresso, previsões e aporte necessário de cada investimento com meta
 - Evolução do mês por investimento, com seletor de mês
 - Aposentadoria: tempo contribuído, quanto falta, mês previsto, regra usada e barra de progresso
@@ -79,11 +74,21 @@ São quatro telas, ligadas por um menu de navegação presente em todas (no celu
 
 - Seletor de mês (anterior / próximo / hoje)
 - Calendário do mês: dias com conta marcados (azul a vencer, vermelho atrasada, verde paga); tocar no dia mostra as contas dele, com a caixa de paga; botão para minimizar (mostra só o resumo do mês: a vencer, atrasadas e pagas), e a escolha fica guardada
-- Lista de todas as contas daquele mês, com caixa para marcar como paga e status (vence, atrasada, paga)
-- Campo para o valor real das contas variáveis
-- Salário do mês, total de contas, gastos do dia a dia, aportes e saldo
+- Lista de todas as contas daquele mês, com caixa para marcar como paga, status (vence, atrasada, paga) e botões ✏️ e 🗑️
+- Contas variáveis: campo "Valor deste mês" na própria linha (começa com o valor previsto)
+- Contas parceladas que já terminaram aparecem no fim da lista, em cinza, com a etiqueta "Encerrada em MM/AAAA", sem caixa de paga e fora da soma do mês
+- Salário do mês, total de contas, gastos do dia a dia, aportes e saldo; tocar no salário abre a gaveta das horas do mês (esperadas e trabalhadas, prévia do salário, salvar ou apagar)
 - Gastos do dia a dia do mês: total por categoria (com barras) e a lista, com botão de excluir (e desfazer)
 - Gráfico dos últimos 6 meses: salário × contas, gastos e aportes
+
+### 3.5 Ajustes
+
+- Meus dados: nome e salário base
+- Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
+- Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
+- Backup: exportar e restaurar o arquivo .json
+- Aparência: Claro, Escuro ou Automático (segue o celular)
+- O endereço antigo da tela Lançamentos (#/lancamentos) leva para Ajustes
 
 ## 4. Regras de negócio e fórmulas
 
@@ -197,8 +202,8 @@ React com CSS puro, criado com Vite, e o mínimo de bibliotecas extras.
 
 ```
 src/
-  components/   # Menu, Card, Formulario, ListaItens, ResumoMeta
-  pages/        # Inicio, Lancamentos, Investimentos, Contas
+  components/   # Menu, Card, Formulario, Gaveta, EdicaoItens, GavetaHoras, Rendimento, ResumoMeta
+  pages/        # Inicio, Contas, Investimentos, Ajustes
   utils/        # calculos.js (salário, saldo, aposentadoria, metas), rendimento.js (taxas),
                 # taxas.js (API do Banco Central), storage.js, DadosContext.jsx, tema.js
   styles/       # global.css (cores dos modos claro e escuro)

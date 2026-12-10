@@ -12,5 +12,11 @@
 .card-valor { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
 .card-valor-rotulo { color: var(--texto-2); font-size: 0.85rem; }
 .card-valor-numero { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-.card-edicao { border-color: var(--primaria); box-shadow: 0 0 0 1px var(--primaria); }
-.card-edicao .card-titulo { color: var(--primaria); }
+
+/* Card de valor que abre alguma coisa ao tocar (ex.: salário → horas do mês) */
+button.card-valor { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.card-valor:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+@media (hover: hover) {
+  button.card-valor:hover { border-color: var(--primaria); }
+}
+.card-valor-dica { color: var(--primaria); font-size: 0.8rem; font-weight: 500; }

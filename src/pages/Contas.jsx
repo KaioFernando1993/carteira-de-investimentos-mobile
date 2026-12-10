@@ -4,10 +4,13 @@ import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import Calendario from '../components/Calendario.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
+import GavetaHoras from '../components/GavetaHoras.jsx'
+import { BotoesItem, useEdicaoItens } from '../components/EdicaoItens.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import {
   categoriaGasto,
+  contasEncerradas,
   dataDoDia,
   formatarData,
   formatarReais,
@@ -23,7 +26,10 @@ import './Contas.css'
 export default function Contas() {
   const { dados, atualizarContaMes } = useDados()
   const [mes, setMes] = useState(mesDe())
+  const [horasAberta, setHorasAberta] = useState(false)
+  const edicao = useEdicaoItens()
   const resumo = resumoDoMes(dados, mes)
+  const encerradas = contasEncerradas(dados, mes)
   const hoje = new Date(new Date().toDateString())
 
   // Últimos 6 meses até o mês escolhido: salário × saídas.
@@ -53,19 +59,32 @@ export default function Contas() {
       </div>
 
       <div className="grade-cards secao">
-        <CardValor rotulo="Salário do mês" valor={formatarReais(resumo.salario)} />
+        <CardValor
+          rotulo="Salário do mês"
+          valor={formatarReais(resumo.salario)}
+          onClick={() => setHorasAberta(true)}
+          dica={resumo.salarioInformado ? 'Editar horas' : 'Informar horas'}
+        />
         <CardValor rotulo="Total de contas" valor={formatarReais(resumo.totalContas)} />
         <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
         <CardValor rotulo="Saldo" valor={formatarReais(resumo.saldo)} tom={resumo.saldo >= 0 ? 'positivo' : 'negativo'} className="card-largo" />
       </div>
-      {!resumo.salarioInformado && <p className="aviso">Horas deste mês não informadas — salário considerado R$ 0,00.</p>}
+      {!resumo.salarioInformado && (
+        <p className="aviso">
+          Horas deste mês não informadas, então o salário conta como R$ 0,00.{' '}
+          <button type="button" className="link-botao" onClick={() => setHorasAberta(true)}>
+            Informar horas
+          </button>
+        </p>
+      )}
+      <GavetaHoras aberto={horasAberta} onFechar={() => setHorasAberta(false)} mes={mes} />
 
       <Calendario mes={mes} contas={resumo.contas} onMarcarPaga={(id, pago) => atualizarContaMes(id, mes, { pago })} />
 
       <Card titulo={`Contas de ${nomeDoMes(mes).toLowerCase()}`} className="secao">
-        {resumo.contas.length === 0 ? (
-          <p className="vazio">Nenhuma conta neste mês.</p>
+        {resumo.contas.length === 0 && encerradas.length === 0 ? (
+          <p className="vazio">Nenhuma conta neste mês. Toque no + para cadastrar.</p>
         ) : (
           <ul className="lista-contas">
             {resumo.contas.map((c) => {
@@ -86,23 +105,39 @@ export default function Contas() {
                       </span>
                     </span>
                   </label>
-                  {c.conta.variavel ? (
+                  <span className="conta-valor">{formatarReais(c.valor)}</span>
+                  <BotoesItem nome={c.conta.nome} onEditar={() => edicao.editarConta(c.conta)} onExcluir={() => edicao.excluirConta(c.conta)} />
+                  {c.conta.variavel && (
                     <label className="valor-real">
-                      <span>Valor real (previsto {formatarReais(c.conta.valor)})</span>
+                      <span>Valor deste mês (previsto {formatarReais(c.conta.valor)})</span>
                       <CampoReais
                         placeholder={String(c.conta.valor)}
                         value={c.valorReal}
                         onChange={(v) => atualizarContaMes(c.conta.id, mes, { valorReal: v })}
                       />
                     </label>
-                  ) : null}
-                  <span className="conta-valor">{formatarReais(c.valor)}</span>
+                  )}
                 </li>
               )
             })}
+            {encerradas.map(({ conta, fim }) => (
+              <li key={conta.id} className="encerrada">
+                <span className="conta-info">
+                  <strong>{conta.nome}</strong>
+                  <span className="conta-det">
+                    <span className="etiqueta">Encerrada em {fim.slice(5)}/{fim.slice(0, 4)}</span>
+                    <span>{conta.totalParcelas} parcelas</span>
+                  </span>
+                </span>
+                <span className="conta-valor">{formatarReais(conta.valor)}</span>
+                <BotoesItem nome={conta.nome} onEditar={() => edicao.editarConta(conta)} onExcluir={() => edicao.excluirConta(conta)} />
+              </li>
+            ))}
           </ul>
         )}
+        {encerradas.length > 0 && <p className="aviso">As contas encerradas aparecem em cinza e não entram na soma do mês.</p>}
       </Card>
+      {edicao.gaveta}
 
       <GastosDoMes mes={mes} gastos={resumo.gastos} total={resumo.totalGastos} />
 

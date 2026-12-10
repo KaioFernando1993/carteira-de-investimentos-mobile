@@ -1,5 +1,6 @@
-// Modo claro / escuro. A escolha fica no localStorage; sem escolha, segue o sistema.
-import { useEffect, useState } from 'react'
+// Modo claro / escuro. A escolha fica no localStorage; sem escolha ("automático"), segue o sistema.
+// O index.html já aplica o tema salvo antes de desenhar a página, para não piscar.
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const CHAVE = 'financas-pessoais:tema'
 const consultaEscuro = () => window.matchMedia('(prefers-color-scheme: dark)')
@@ -17,14 +18,18 @@ function aplicar(tema) {
   document.documentElement.dataset.tema = tema
 }
 
-export function useTema() {
+export const TemaContext = createContext(null)
+
+// Usado uma vez, no App. As telas leem com useTema().
+export function useTemaDoApp() {
   const [tema, setTema] = useState(() => temaSalvo() || temaDoSistema())
+  const [escolha, setEscolha] = useState(() => temaSalvo() || 'sistema')
 
   useEffect(() => {
     aplicar(tema)
   }, [tema])
 
-  // Enquanto o usuário não escolher, acompanha a mudança do sistema.
+  // No automático, acompanha a mudança do sistema.
   useEffect(() => {
     const mq = consultaEscuro()
     const aoMudar = () => {
@@ -34,11 +39,21 @@ export function useTema() {
     return () => mq.removeEventListener('change', aoMudar)
   }, [])
 
-  function alternar() {
-    const novo = tema === 'escuro' ? 'claro' : 'escuro'
-    localStorage.setItem(CHAVE, novo)
-    setTema(novo)
+  // escolha: 'claro' | 'escuro' | 'sistema'
+  function definir(nova) {
+    if (nova === 'sistema') {
+      localStorage.removeItem(CHAVE)
+      setTema(temaDoSistema())
+    } else {
+      localStorage.setItem(CHAVE, nova)
+      setTema(nova)
+    }
+    setEscolha(nova)
   }
 
-  return { tema, alternar }
+  return { tema, escolha, definir }
+}
+
+export function useTema() {
+  return useContext(TemaContext)
 }

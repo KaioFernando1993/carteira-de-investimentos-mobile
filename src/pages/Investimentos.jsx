@@ -8,7 +8,8 @@ import { distribuicaoInvestimentos, estimativaAposentadoria, evolucaoDoMes, form
 import ResumoMeta from '../components/ResumoMeta.jsx'
 import { formatarPct } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
-import { Rendimento } from '../components/ListaItens.jsx'
+import Rendimento from '../components/Rendimento.jsx'
+import { BotoesItem, useEdicaoItens } from '../components/EdicaoItens.jsx'
 import './Investimentos.css'
 
 const pctBr = (n) => `${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
@@ -54,25 +55,38 @@ function IndicesMercado() {
   )
 }
 
-// Porcentagem atual de cada investimento, com a conta em tamanho menor.
-function Rentabilidade() {
+// Lista dos investimentos: valor, porcentagem atual (com a conta em tamanho menor), editar e excluir.
+function MeusInvestimentos() {
   const { dados } = useDados()
   const { indices } = useIndices()
+  const edicao = useEdicaoItens()
   return (
-    <Card titulo="Rentabilidade atual" className="secao">
+    <Card titulo={`Meus investimentos (${dados.investimentos.length})`} className="secao">
       <ul className="lista-rentabilidade">
         {dados.investimentos.map((inv) => (
           <li key={inv.id}>
-            <div>
+            <div className="inv-info">
               <strong>{inv.nome}</strong>
               <small>
                 {inv.local || 'Banco não informado'} · {inv.tipo}
+                {Number(inv.aporteMensal) > 0 && ` · aporte ${formatarReais(inv.aporteMensal)}/mês`}
               </small>
+              {(inv.paraAposentadoria || inv.meta) && (
+                <span className="inv-etiquetas">
+                  {inv.paraAposentadoria && <span className="etiqueta">Aposentadoria</span>}
+                  {inv.meta && <span className="etiqueta">Meta</span>}
+                </span>
+              )}
             </div>
-            <Rendimento inv={inv} indices={indices} />
+            <div className="inv-numeros">
+              <strong className="inv-valor">{formatarReais(inv.valorAtual)}</strong>
+              <Rendimento inv={inv} indices={indices} />
+            </div>
+            <BotoesItem nome={inv.nome} onEditar={() => edicao.editarInvestimento(inv)} onExcluir={() => edicao.excluirInvestimento(inv)} />
           </li>
         ))}
       </ul>
+      {edicao.gaveta}
     </Card>
   )
 }
@@ -91,16 +105,14 @@ export default function Investimentos() {
       </p>
 
       <IndicesMercado />
-      {dados.investimentos.length > 0 && <Rentabilidade />}
+      {dados.investimentos.length > 0 && <MeusInvestimentos />}
       <Metas />
       {dados.investimentos.length > 0 && <EvolucaoMensal />}
       <Aposentadoria />
       <EstimativaAposentadoria />
 
       {dados.investimentos.length === 0 ? (
-        <p className="vazio">
-          <Link to="/lancamentos">Cadastrar investimento</Link>
-        </p>
+        <p className="vazio">Toque no + para cadastrar um investimento.</p>
       ) : (
         <Card titulo="Onde estão os investimentos">
           <div className="alternar" role="group" aria-label="Agrupar por">
@@ -139,7 +151,7 @@ function Aposentadoria() {
     <Card titulo="Aposentadoria" className="secao">
       {!t.definido ? (
         <p className="vazio">
-          Informe data de nascimento, sexo e tempo de contribuição em <Link to="/lancamentos">Lançamentos</Link>.
+          Informe data de nascimento, sexo e tempo de contribuição em <Link to="/ajustes">Ajustes</Link>.
         </p>
       ) : t.falta === null ? (
         <p className="vazio">Não foi possível calcular a previsão com os dados informados.</p>
@@ -192,11 +204,11 @@ function EstimativaAposentadoria() {
     <Card titulo="Projeção na aposentadoria" className="secao">
       {e.itens.length === 0 ? (
         <p className="vazio">
-          Marque investimentos como "Para aposentadoria" em <Link to="/lancamentos">Lançamentos</Link> para ver a projeção.
+          Marque investimentos como "Para aposentadoria" (no + ao cadastrar, ou no lápis para editar) para ver a projeção.
         </p>
       ) : !e.calculavel ? (
         <p className="vazio">
-          Complete os dados da aposentadoria em <Link to="/lancamentos">Lançamentos</Link> para calcular a projeção.
+          Complete os dados da aposentadoria em <Link to="/ajustes">Ajustes</Link> para calcular a projeção.
         </p>
       ) : (
         <>

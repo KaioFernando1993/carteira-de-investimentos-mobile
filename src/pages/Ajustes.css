@@ -1,0 +1,25 @@
+.campo-tempo { border: none; margin: 0; padding: 0; min-width: 0; }
+.campo-tempo-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 420px; }
+.campo-tempo legend { font-size: 0.85rem; font-weight: 600; color: var(--texto); margin-bottom: 6px; padding: 0; }
+.backup-acoes { flex-wrap: wrap; margin-top: 8px; }
+.avisos-config { max-width: 420px; margin-top: 12px; }
+
+/* Aparência: três opções lado a lado */
+.opcoes-tema { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; margin-bottom: 8px; }
+.opcoes-tema button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.opcoes-tema button span { font-size: 1.3rem; line-height: 1; }
+.opcoes-tema button.selecionado { border-color: var(--primaria); color: var(--primaria); background: var(--fundo); box-shadow: 0 0 0 1px var(--primaria); }
+.opcoes-tema button:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }

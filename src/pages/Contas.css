@@ -6,21 +6,30 @@
 .lista-contas li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 6px 8px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--borda);
   flex-wrap: wrap;
 }
 .lista-contas li:last-child { border-bottom: none; }
-.conta-check { flex: 1; display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 200px; }
-.conta-check input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--positivo); }
-.conta-info { display: flex; flex-direction: column; }
+.conta-check { flex: 1; display: flex; align-items: center; gap: 12px; cursor: pointer; min-width: 0; }
+.conta-check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--positivo); }
+.conta-info { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .conta-det { color: var(--texto-2); font-size: 0.85rem; }
 .conta-det.atrasada { color: var(--negativo); font-weight: 500; }
 .lista-contas li.paga strong { text-decoration: line-through; color: var(--texto-2); }
-.valor-real { display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; color: var(--texto-2); width: 190px; }
+.conta-valor { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+/* Conta variável: campo do valor do mês na linha de baixo, alinhado com o nome */
+.valor-real { flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; padding-left: 32px; font-size: 0.75rem; color: var(--texto-2); }
+.valor-real .campo-reais { max-width: 220px; }
 .valor-real input { padding: 6px 8px; }
-.conta-valor { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 110px; text-align: right; }
+/* Conta encerrada: cinza, sem caixa de paga e fora da soma */
+.lista-contas li.encerrada .conta-info { padding-left: 32px; }
+.lista-contas li.encerrada strong,
+.lista-contas li.encerrada .conta-valor { color: var(--texto-2); font-weight: 500; }
+.lista-contas li.encerrada .conta-valor { text-decoration: line-through; }
+.lista-contas li.encerrada .conta-det { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.lista-contas li.encerrada .etiqueta { white-space: normal; }
 
 /* Saldo ocupando a linha inteira (fica sozinho depois dos outros 4 cards) */
 .grade-cards .card-largo { grid-column: 1 / -1; }
@@ -41,7 +50,6 @@
 .gasto-icone { font-size: 1.3rem; width: 28px; text-align: center; flex-shrink: 0; }
 .gasto-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .gasto-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lista-gastos .conta-valor { min-width: 0; }
 .gasto-excluir {
   flex-shrink: 0;
   width: 36px;

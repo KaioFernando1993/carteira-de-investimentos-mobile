@@ -11,11 +11,21 @@ export default function Card({ titulo, children, destaque, className = '' }) {
 }
 
 // Cartão pequeno com um número em destaque.
-export function CardValor({ rotulo, valor, tom, className = '' }) {
-  return (
-    <div className={`card card-valor ${className}`}>
+// Com "onClick", vira um botão e mostra a "dica" embaixo (ex.: "Informar horas").
+export function CardValor({ rotulo, valor, tom, className = '', onClick, dica }) {
+  const conteudo = (
+    <>
       <span className="card-valor-rotulo">{rotulo}</span>
       <strong className={`card-valor-numero ${tom ? `valor-${tom}` : ''}`}>{valor}</strong>
-    </div>
+      {dica && <span className="card-valor-dica">{dica}</span>}
+    </>
   )
+  if (onClick) {
+    return (
+      <button type="button" className={`card card-valor ${className}`} onClick={onClick}>
+        {conteudo}
+      </button>
+    )
+  }
+  return <div className={`card card-valor ${className}`}>{conteudo}</div>
 }

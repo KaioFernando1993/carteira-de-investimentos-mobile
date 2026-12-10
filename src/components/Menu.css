@@ -30,29 +30,9 @@
    o fundo "preso" e o botão parecia selecionado. */
 @media (hover: hover) {
   .menu a:hover { background: var(--fundo); color: var(--texto); }
-  .menu-tema:hover { color: var(--texto); background: var(--fundo); }
 }
 
-/* Botão de modo claro / escuro */
-.menu-tema {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--texto-2);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.menu-tema:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
-.menu-tema .menu-icone { display: flex; }
-
-/* Celular: menu fixo embaixo, 4 abas do mesmo tamanho e o tema só com o ícone */
+/* Celular: menu fixo embaixo, 4 abas do mesmo tamanho */
 @media (max-width: 640px) {
   .menu {
     position: fixed;
@@ -75,28 +55,14 @@
     justify-content: center;
     gap: 2px;
     padding: 0 2px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
   }
   .menu a span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .menu-icone { font-size: 1.2rem; line-height: 1; }
-
-  .menu-tema {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    margin: 0 0 0 2px;
-    padding: 0;
-    justify-content: center;
-    border: none;
-    border-radius: 50%;
-  }
-  .menu-tema .menu-icone svg { width: 22px; height: 22px; }
-  .menu-tema-rotulo { display: none; }
 }
 
-/* Celulares mais estreitos (360px): letra um pouco menor para "Investimentos" caber inteiro */
-@media (max-width: 374px) {
+/* Celulares mais estreitos (320px): letra um pouco menor para "Investimentos" caber inteiro */
+@media (max-width: 340px) {
   .menu ul { gap: 0; }
-  .menu a { font-size: 0.64rem; padding: 0 1px; }
-  .menu-tema { width: 44px; height: 44px; }
+  .menu a { font-size: 0.66rem; padding: 0 1px; }
 }

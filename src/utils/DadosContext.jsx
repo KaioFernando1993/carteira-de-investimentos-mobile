@@ -63,6 +63,15 @@ export function DadosProvider({ children }) {
       }))
     },
 
+    // Desfazer a exclusão: devolve a conta (mesmo id) e o que estava marcado em cada mês.
+    restaurarConta(conta, registros = []) {
+      setDados((d) =>
+        d.contas.some((c) => c.id === conta.id)
+          ? d
+          : { ...d, contas: [...d.contas, conta], contasMes: [...d.contasMes.filter((r) => r.contaId !== conta.id), ...registros] },
+      )
+    },
+
     adicionarGasto(gasto) {
       setDados((d) => ({ ...d, gastos: [...d.gastos, { ...gasto, id: gerarId('g') }] }))
     },
@@ -78,6 +87,11 @@ export function DadosProvider({ children }) {
 
     excluirInvestimento(id) {
       setDados((d) => ({ ...d, investimentos: d.investimentos.filter((i) => i.id !== id) }))
+    },
+
+    // Desfazer a exclusão do investimento.
+    restaurarInvestimento(inv) {
+      setDados((d) => (d.investimentos.some((i) => i.id === inv.id) ? d : { ...d, investimentos: [...d.investimentos, inv] }))
     },
 
     // Atualiza o registro mensal de uma conta (pago / valor real).

@@ -4,6 +4,7 @@ import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import CampoReais from '../components/CampoReais.jsx'
+import GavetaHoras from '../components/GavetaHoras.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, sobraDoMes } from '../utils/calculos.js'
 import './Inicio.css'
@@ -14,12 +15,13 @@ export default function Inicio() {
   const resumo = sobraDoMes(dados)
   const proxima = proximaConta(dados)
   const nome = dados.usuario.nome.trim()
+  const [horasAberta, setHorasAberta] = useState(false)
 
   return (
     <div className="inicio">
       <TituloPagina>{nome ? `Olá, ${nome}!` : 'Olá!'}</TituloPagina>
       <p className="subtitulo">
-        {nome ? `Seu resumo de ${nomeDoMes(mes).toLowerCase()}.` : <>Comece cadastrando seu nome e salário em <Link to="/lancamentos">Lançamentos</Link>.</>}
+        {nome ? `Seu resumo de ${nomeDoMes(mes).toLowerCase()}.` : <>Comece cadastrando seu nome e salário em <Link to="/ajustes">Ajustes</Link>.</>}
       </p>
 
       <Card titulo={proxima?.atrasada ? 'Conta atrasada' : 'Próxima conta a pagar'} destaque={proxima?.atrasada ? 'alerta' : undefined} className="secao">
@@ -40,7 +42,12 @@ export default function Inicio() {
 
       <h2>Resumo de {nomeDoMes(mes)}</h2>
       <div className="grade-cards">
-        <CardValor rotulo="Salário do mês" valor={formatarReais(resumo.salario)} />
+        <CardValor
+          rotulo="Salário do mês"
+          valor={formatarReais(resumo.salario)}
+          onClick={() => setHorasAberta(true)}
+          dica={resumo.salarioInformado ? 'Editar horas' : 'Informar horas'}
+        />
         <CardValor rotulo="Contas" valor={formatarReais(resumo.totalContas)} />
         <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
@@ -48,9 +55,12 @@ export default function Inicio() {
       {!resumo.salarioInformado && (
         <p className="aviso">
           As horas deste mês ainda não foram informadas, então o salário aparece como R$ 0,00.{' '}
-          <Link to="/lancamentos">Informar horas</Link>
+          <button type="button" className="link-botao" onClick={() => setHorasAberta(true)}>
+            Informar horas
+          </button>
         </p>
       )}
+      <GavetaHoras aberto={horasAberta} onFechar={() => setHorasAberta(false)} mes={mes} />
     </div>
   )
 }
@@ -89,7 +99,7 @@ function ProximaConta({ proxima }) {
       <div className="proxima-acoes">
         {conta.variavel && (
           <label className="campo proxima-valor-real">
-            Valor real (previsto {formatarReais(conta.valor)})
+            Valor deste mês (previsto {formatarReais(conta.valor)})
             <CampoReais placeholder={String(conta.valor)} value={valorReal} onChange={setValorReal} />
           </label>
         )}
