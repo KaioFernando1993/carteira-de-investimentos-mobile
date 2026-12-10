@@ -2,8 +2,20 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
+import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { formatarData, formatarReais, formatarReaisCurto, mesDe, nomeDoMes, resumoDoMes, somarMeses } from '../utils/calculos.js'
+import {
+  categoriaGasto,
+  dataDoDia,
+  formatarData,
+  formatarReais,
+  formatarReaisCurto,
+  gastosPorCategoria,
+  mesDe,
+  nomeDoMes,
+  resumoDoMes,
+  somarMeses,
+} from '../utils/calculos.js'
 import './Contas.css'
 
 export default function Contas() {
@@ -20,6 +32,7 @@ export default function Contas() {
       mes: `${nomeDoMes(m).slice(0, 3)}/${m.slice(2, 4)}`,
       Salário: round2(r.salario),
       Contas: round2(r.totalContas),
+      Gastos: round2(r.totalGastos),
       Aportes: round2(r.aportes),
     }
   })
@@ -40,8 +53,9 @@ export default function Contas() {
       <div className="grade-cards secao">
         <CardValor rotulo="Salário do mês" valor={formatarReais(resumo.salario)} />
         <CardValor rotulo="Total de contas" valor={formatarReais(resumo.totalContas)} />
+        <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
-        <CardValor rotulo="Saldo" valor={formatarReais(resumo.saldo)} tom={resumo.saldo >= 0 ? 'positivo' : 'negativo'} />
+        <CardValor rotulo="Saldo" valor={formatarReais(resumo.saldo)} tom={resumo.saldo >= 0 ? 'positivo' : 'negativo'} className="card-largo" />
       </div>
       {!resumo.salarioInformado && <p className="aviso">Horas deste mês não informadas — salário considerado R$ 0,00.</p>}
 
@@ -89,7 +103,9 @@ export default function Contas() {
         )}
       </Card>
 
-      <Card titulo="Salário × contas e aportes (últimos 6 meses)">
+      <GastosDoMes mes={mes} gastos={resumo.gastos} total={resumo.totalGastos} />
+
+      <Card titulo="Salário × saídas (últimos 6 meses)">
         <div className="grafico">
           <ResponsiveContainer>
             <BarChart data={historico} barGap={2} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
@@ -100,12 +116,77 @@ export default function Contas() {
               <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} />
               <Bar dataKey="Salário" fill="var(--serie-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
               <Bar dataKey="Contas" stackId="saidas" fill="var(--serie-2)" stroke="var(--superficie)" strokeWidth={1} maxBarSize={28} />
+              <Bar dataKey="Gastos" stackId="saidas" fill="var(--serie-4)" stroke="var(--superficie)" strokeWidth={1} maxBarSize={28} />
               <Bar dataKey="Aportes" stackId="saidas" fill="var(--serie-3)" radius={[4, 4, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </Card>
     </div>
+  )
+}
+
+// Gastos do dia a dia do mês: total por categoria e a lista, com opção de excluir.
+function GastosDoMes({ mes, gastos, total }) {
+  const { excluirGasto, restaurarGasto } = useDados()
+  const avisar = useAviso()
+  const porCategoria = gastosPorCategoria(gastos)
+  const maior = porCategoria[0]?.total || 1
+
+  function excluir(gasto) {
+    excluirGasto(gasto.id)
+    avisar('Gasto excluído', { rotulo: 'Desfazer', acao: () => restaurarGasto(gasto) })
+  }
+
+  return (
+    <Card titulo={`Gastos do dia a dia de ${nomeDoMes(mes).toLowerCase()}`} className="secao">
+      {gastos.length === 0 ? (
+        <p className="vazio">Nenhum gasto neste mês. Toque no + para lançar.</p>
+      ) : (
+        <>
+          <ul className="gastos-categorias">
+            {porCategoria.map(({ categoria, total: valor }) => (
+              <li key={categoria.id}>
+                <span className="gastos-cat-nome">
+                  <span aria-hidden="true">{categoria.icone}</span> {categoria.nome}
+                </span>
+                <span className="gastos-cat-valor">{formatarReais(valor)}</span>
+                <span className="gastos-barra" aria-hidden="true">
+                  <span style={{ width: `${(valor / maior) * 100}%` }} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="gastos-total">
+            Total: <strong>{formatarReais(total)}</strong>
+          </p>
+
+          <ul className="lista-gastos">
+            {gastos.map((g) => {
+              const cat = categoriaGasto(g.categoria)
+              return (
+                <li key={g.id}>
+                  <span className="gasto-icone" aria-hidden="true">
+                    {cat.icone}
+                  </span>
+                  <span className="gasto-info">
+                    <strong>{g.descricao || cat.nome}</strong>
+                    <span className="conta-det">
+                      {formatarData(dataDoDia(g.data))}
+                      {g.descricao && ` · ${cat.nome}`}
+                    </span>
+                  </span>
+                  <span className="conta-valor">{formatarReais(g.valor)}</span>
+                  <button className="gasto-excluir" onClick={() => excluir(g)} aria-label={`Excluir gasto ${g.descricao || cat.nome}`}>
+                    ✕
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+    </Card>
   )
 }
 

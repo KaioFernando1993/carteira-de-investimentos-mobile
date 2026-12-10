@@ -4,13 +4,15 @@ import Card from '../components/Card.jsx'
 import Formulario from '../components/Formulario.jsx'
 import ListaItens from '../components/ListaItens.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { calcularSalarioMes, formatarReais, formatarTempo, horasDoMes, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
+import { useAviso } from '../components/Aviso.jsx'
+import { calcularSalarioMes, categoriaGasto, formatarReais, formatarTempo, horasDoMes, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
 import { exportarBackup, lerBackup, ultimoBackup } from '../utils/backup.js'
 import './Lancamentos.css'
 
 export default function Lancamentos() {
   const d = useDados()
   const { dados } = d
+  const avisar = useAviso()
   // Item em edição: { tipo: 'conta' | 'investimento', item } ou null.
   const [editando, setEditando] = useState(null)
   const formRef = useRef(null)
@@ -32,6 +34,11 @@ export default function Lancamentos() {
     setEditando(null)
   }
 
+  function salvarGasto(gasto) {
+    d.adicionarGasto(gasto)
+    avisar(`Gasto de ${formatarReais(gasto.valor)} em ${categoriaGasto(gasto.categoria).nome} adicionado`)
+  }
+
   function excluir(acao, id) {
     acao(id)
     if (editando?.item.id === id) setEditando(null)
@@ -40,7 +47,7 @@ export default function Lancamentos() {
   return (
     <div>
       <TituloPagina>Gerenciar lançamentos</TituloPagina>
-      <p className="subtitulo">Cadastre seu salário, horas, contas e investimentos.</p>
+      <p className="subtitulo">Cadastre seu salário, horas, gastos, contas e investimentos.</p>
 
       <div className="grade-2 secao">
         <DadosUsuario />
@@ -58,6 +65,7 @@ export default function Lancamentos() {
             editando={editando}
             onSalvarConta={salvarConta}
             onSalvarInvestimento={salvarInvestimento}
+            onSalvarGasto={salvarGasto}
             onCancelar={() => setEditando(null)}
           />
         </Card>

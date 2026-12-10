@@ -11,9 +11,9 @@ export default function Card({ titulo, children, destaque, className = '' }) {
 }
 
 // Cartão pequeno com um número em destaque.
-export function CardValor({ rotulo, valor, tom }) {
+export function CardValor({ rotulo, valor, tom, className = '' }) {
   return (
-    <div className="card card-valor">
+    <div className={`card card-valor ${className}`}>
       <span className="card-valor-rotulo">{rotulo}</span>
       <strong className={`card-valor-numero ${tom ? `valor-${tom}` : ''}`}>{valor}</strong>
     </div>

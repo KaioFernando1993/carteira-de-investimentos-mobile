@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { mesDe, mesesEntre, situacaoMeta } from '../utils/calculos.js'
+import { CATEGORIAS_GASTO, diaDe, mesDe, mesesEntre, situacaoMeta } from '../utils/calculos.js'
 import ResumoMeta from './ResumoMeta.jsx'
 import { BANCOS, INDEXADORES, TIPOS, TIPOS_INVESTIMENTO, formatarPct, rendimentoAtual } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
@@ -22,6 +22,8 @@ const VAZIO = {
   temMeta: false,
   metaValor: '',
   metaData: '',
+  categoria: '',
+  dataGasto: '',
 }
 
 // Meta do formulário -> { valor, data } ou null.
@@ -39,8 +41,8 @@ function parcelasPagasHoje(conta) {
 }
 
 // Converte um item salvo para os campos do formulário.
-function formDoItem(editando) {
-  if (!editando) return VAZIO
+function formDoItem(editando, tipoInicial) {
+  if (!editando) return { ...VAZIO, tipo: tipoInicial, dataGasto: diaDe() }
   const { tipo, item } = editando
   if (tipo === 'investimento') {
     return {
@@ -71,11 +73,13 @@ function formDoItem(editando) {
   }
 }
 
-// Formulário para adicionar ou editar conta fixa (ou variável), parcelada ou investimento.
+// Formulário para adicionar ou editar conta fixa (ou variável), parcelada ou investimento,
+// e para adicionar gastos do dia a dia (quando recebe "onSalvarGasto").
 // Para editar, passe "editando" = { tipo: 'conta' | 'investimento', item } e use uma "key"
 // diferente por item, para o formulário recomeçar com os dados dele.
-export default function Formulario({ editando, onSalvarConta, onSalvarInvestimento, onCancelar }) {
-  const [form, setForm] = useState(() => formDoItem(editando))
+// "tipoInicial" escolhe qual tipo já vem marcado ('gasto', 'fixa', 'parcelada' ou 'investimento').
+export default function Formulario({ editando, onSalvarConta, onSalvarInvestimento, onSalvarGasto, onCancelar, tipoInicial = 'fixa' }) {
+  const [form, setForm] = useState(() => formDoItem(editando, tipoInicial))
   const [erro, setErro] = useState('')
 
   const { indices } = useIndices()
@@ -116,6 +120,16 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
     setErro('')
     const nome = form.nome.trim()
     const valor = Number(form.valor)
+
+    if (form.tipo === 'gasto') {
+      if (!(valor > 0)) return setErro('Informe o valor do gasto.')
+      if (!form.categoria) return setErro('Escolha a categoria.')
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(form.dataGasto)) return setErro('Informe a data do gasto.')
+      onSalvarGasto({ valor: round2(valor), categoria: form.categoria, data: form.dataGasto, descricao: nome })
+      setForm({ ...VAZIO, tipo: 'gasto', dataGasto: diaDe() })
+      return
+    }
+
     if (!nome) return setErro('Informe o nome.')
     if (!(valor >= 0) || form.valor === '') return setErro('Informe um valor válido.')
 
@@ -163,16 +177,21 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
       }
       onSalvarConta(conta, editando?.item.id)
     }
-    if (!editando) setForm({ ...VAZIO, tipo: form.tipo })
+    if (!editando) setForm({ ...VAZIO, tipo: form.tipo, dataGasto: diaDe() })
   }
 
   const ehInvestimento = form.tipo === 'investimento'
+  const ehGasto = form.tipo === 'gasto'
   // Na edição, conta continua conta e investimento continua investimento.
+  // Gasto só aparece onde dá para salvar gasto, e não na edição.
   const tipos = [
+    ['gasto', 'Gasto'],
     ['fixa', 'Conta fixa'],
     ['parcelada', 'Conta parcelada'],
     ['investimento', 'Investimento'],
-  ].filter(([valor]) => !editando || (editando.tipo === 'investimento') === (valor === 'investimento'))
+  ]
+    .filter(([valor]) => valor !== 'gasto' || (onSalvarGasto && !editando))
+    .filter(([valor]) => !editando || (editando.tipo === 'investimento') === (valor === 'investimento'))
 
   return (
     <form className="formulario" onSubmit={enviar}>
@@ -187,6 +206,38 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
         </div>
       )}
 
+      {ehGasto && (
+        <>
+          <label className="campo">
+            Valor (R$)
+            <input type="number" inputMode="decimal" min="0" step="0.01" value={form.valor} onChange={mudar('valor')} placeholder="0,00" data-foco />
+          </label>
+          <div className="campo">
+            <span id="rotulo-categoria">Categoria</span>
+            <div className="formulario-categorias" role="radiogroup" aria-labelledby="rotulo-categoria">
+              {CATEGORIAS_GASTO.map((c) => (
+                <label key={c.id} className={form.categoria === c.id ? 'selecionado' : ''}>
+                  <input type="radio" name="categoria" value={c.id} checked={form.categoria === c.id} onChange={mudar('categoria')} />
+                  <span aria-hidden="true">{c.icone}</span>
+                  {c.nome}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="formulario-campos">
+            <label className="campo">
+              Descrição <span className="opcional">(opcional)</span>
+              <input type="text" value={form.nome} onChange={mudar('nome')} placeholder="Ex.: Padaria" />
+            </label>
+            <label className="campo">
+              Data
+              <input type="date" value={form.dataGasto} onChange={mudar('dataGasto')} max={diaDe()} />
+            </label>
+          </div>
+        </>
+      )}
+
+      {!ehGasto && (
       <div className="formulario-campos">
         <label className="campo campo-largo">
           Nome
@@ -267,6 +318,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
           </>
         )}
       </div>
+      )}
 
       {ehInvestimento && (
         <div className="previa-rendimento" aria-live="polite">

@@ -121,23 +121,86 @@ export function contasDoMes(dados, mes) {
     .sort((a, b) => a.conta.diaVencimento - b.conta.diaVencimento)
 }
 
+// ---------- Gastos do dia a dia ----------
+
+export const CATEGORIAS_GASTO = [
+  { id: 'mercado', nome: 'Mercado', icone: '🛒' },
+  { id: 'alimentacao', nome: 'Comida fora', icone: '🍔' },
+  { id: 'transporte', nome: 'Transporte', icone: '⛽' },
+  { id: 'casa', nome: 'Casa', icone: '🏠' },
+  { id: 'saude', nome: 'Saúde', icone: '💊' },
+  { id: 'lazer', nome: 'Lazer', icone: '🎉' },
+  { id: 'compras', nome: 'Compras', icone: '🛍️' },
+  { id: 'outros', nome: 'Outros', icone: '📦' },
+]
+
+export function categoriaGasto(id) {
+  return CATEGORIAS_GASTO.find((c) => c.id === id) || CATEGORIAS_GASTO[CATEGORIAS_GASTO.length - 1]
+}
+
+// 'AAAA-MM-DD' de uma data, no fuso do aparelho.
+export function diaDe(data = new Date()) {
+  return `${mesDe(data)}-${String(data.getDate()).padStart(2, '0')}`
+}
+
+// 'AAAA-MM-DD' -> Date (meia-noite no fuso do aparelho).
+export function dataDoDia(dia) {
+  const [a, m, d] = dia.split('-').map(Number)
+  return new Date(a, m - 1, d)
+}
+
+// Gastos de um mês, do mais recente para o mais antigo.
+export function gastosDoMes(dados, mes) {
+  return dados.gastos
+    .filter((g) => g.data.slice(0, 7) === mes)
+    .sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id))
+}
+
+// Total por categoria, da maior para a menor.
+export function gastosPorCategoria(gastos) {
+  const totais = {}
+  for (const g of gastos) totais[g.categoria] = (totais[g.categoria] || 0) + Number(g.valor)
+  return Object.entries(totais)
+    .map(([id, total]) => ({ categoria: categoriaGasto(id), total }))
+    .sort((a, b) => b.total - a.total)
+}
+
+// Quanto sobra no mês atual e quanto dá para gastar por dia até o fim dele.
+export function sobraDoMes(dados, hoje = new Date()) {
+  const resumo = resumoDoMes(dados, mesDe(hoje))
+  const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate()
+  const diasRestantes = ultimoDia - hoje.getDate() + 1 // contando hoje
+  const gastosHoje = resumo.gastos.filter((g) => g.data === diaDe(hoje)).reduce((s, g) => s + Number(g.valor), 0)
+  return {
+    ...resumo,
+    diasRestantes,
+    porDia: resumo.saldo > 0 ? resumo.saldo / diasRestantes : 0,
+    gastosHoje,
+    fimDoMes: new Date(hoje.getFullYear(), hoje.getMonth(), ultimoDia),
+  }
+}
+
 export function totalAportes(dados) {
   return dados.investimentos.reduce((soma, i) => soma + Number(i.aporteMensal || 0), 0)
 }
 
-// Saldo do mês = Salário do mês − Contas do mês − Aportes do mês
+// Saldo do mês = Salário do mês − Contas do mês − Aportes do mês − Gastos do mês
 export function resumoDoMes(dados, mes) {
   const salario = salarioDoMes(dados, mes)
   const contas = contasDoMes(dados, mes)
   const totalContas = contas.reduce((soma, c) => soma + c.valor, 0)
   const aportes = totalAportes(dados)
+  const gastos = gastosDoMes(dados, mes)
+  const totalGastos = gastos.reduce((soma, g) => soma + Number(g.valor), 0)
   return {
     salario: salario.valor,
     salarioInformado: salario.informado,
     totalContas,
     aportes,
-    saldo: salario.valor - totalContas - aportes,
+    totalGastos,
+    saldo: salario.valor - totalContas - aportes - totalGastos,
     contas,
+    gastos,
   }
 }
 

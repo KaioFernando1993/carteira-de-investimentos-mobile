@@ -8,6 +8,7 @@
 .inicio .aviso { margin-top: 12px; }
 .inicio a { color: var(--primaria); }
 
+
 /* Botão "Paguei" e valor real da conta variável */
 .proxima-acoes { display: flex; align-items: flex-end; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
 .proxima-valor-real { flex: 1 1 180px; }
@@ -18,3 +19,8 @@
 @media (max-width: 640px) {
   .botao-paguei { flex: 1 1 100%; }
 }
+
+/* Quanto sobra no mês */
+.sobra-valor { display: block; font-size: 1.9rem; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.sobra-det { margin: 4px 0 0; color: var(--texto-2); }
+.sobra-det strong { color: var(--texto); }

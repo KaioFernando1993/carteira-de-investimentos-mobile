@@ -60,6 +60,19 @@ export function DadosProvider({ children }) {
       }))
     },
 
+    adicionarGasto(gasto) {
+      setDados((d) => ({ ...d, gastos: [...d.gastos, { ...gasto, id: gerarId('g') }] }))
+    },
+
+    excluirGasto(id) {
+      setDados((d) => ({ ...d, gastos: d.gastos.filter((g) => g.id !== id) }))
+    },
+
+    // Desfazer a exclusão: devolve o gasto como era (com o mesmo id).
+    restaurarGasto(gasto) {
+      setDados((d) => (d.gastos.some((g) => g.id === gasto.id) ? d : { ...d, gastos: [...d.gastos, gasto] }))
+    },
+
     excluirInvestimento(id) {
       setDados((d) => ({ ...d, investimentos: d.investimentos.filter((i) => i.id !== id) }))
     },

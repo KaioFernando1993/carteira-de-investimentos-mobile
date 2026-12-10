@@ -4,13 +4,13 @@ import TituloPagina from '../components/TituloPagina.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, resumoDoMes } from '../utils/calculos.js'
+import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, sobraDoMes } from '../utils/calculos.js'
 import './Inicio.css'
 
 export default function Inicio() {
   const { dados } = useDados()
   const mes = mesDe()
-  const resumo = resumoDoMes(dados, mes)
+  const resumo = sobraDoMes(dados)
   const proxima = proximaConta(dados)
   const nome = dados.usuario.nome.trim()
 
@@ -35,12 +35,14 @@ export default function Inicio() {
         )}
       </Card>
 
+      <Sobra resumo={resumo} mes={mes} />
+
       <h2>Resumo de {nomeDoMes(mes)}</h2>
       <div className="grade-cards">
         <CardValor rotulo="Salário do mês" valor={formatarReais(resumo.salario)} />
-        <CardValor rotulo="Total de contas" valor={formatarReais(resumo.totalContas)} />
+        <CardValor rotulo="Contas" valor={formatarReais(resumo.totalContas)} />
+        <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
-        <CardValor rotulo="Saldo" valor={formatarReais(resumo.saldo)} tom={resumo.saldo >= 0 ? 'positivo' : 'negativo'} />
       </div>
       {!resumo.salarioInformado && (
         <p className="aviso">
@@ -105,3 +107,31 @@ function ProximaConta({ proxima }) {
     </>
   )
 }
+
+// Quanto sobra no mês, já descontando contas, aportes e gastos, e quanto dá por dia.
+function Sobra({ resumo, mes }) {
+  const negativo = resumo.saldo < 0
+  return (
+    <Card titulo={`Quanto sobra em ${nomeDoMes(mes).split(' ')[0].toLowerCase()}`} className="secao sobra">
+      <strong className={`sobra-valor ${negativo ? 'valor-negativo' : 'valor-positivo'}`}>{formatarReais(resumo.saldo)}</strong>
+      {negativo ? (
+        <p className="sobra-det">As saídas do mês já passaram do salário.</p>
+      ) : (
+        <p className="sobra-det">
+          Dá para gastar <strong>{formatarReais(resumo.porDia)} por dia</strong> até {formatarData(resumo.fimDoMes)}
+          {resumo.diasRestantes > 1 ? ` (${resumo.diasRestantes} dias, contando hoje).` : ' (último dia do mês).'}
+        </p>
+      )}
+      <p className="sobra-det">
+        Gastos de hoje: <strong>{formatarReais(resumo.gastosHoje)}</strong>
+        {resumo.gastos.length > 0 && (
+          <>
+            {' · '}
+            <Link to="/contas">ver gastos do mês</Link>
+          </>
+        )}
+      </p>
+    </Card>
+  )
+}
+

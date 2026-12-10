@@ -2,23 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
+import { categoriaGasto, formatarReais } from '../utils/calculos.js'
 import './BotaoAdicionar.css'
 
 // Botão "+" flutuante, presente em todas as telas. Abre o formulário numa gaveta
-// que sobe de baixo, para lançar uma conta ou investimento sem trocar de tela.
+// que sobe de baixo, para lançar um gasto, uma conta ou um investimento sem trocar de tela.
 export default function BotaoAdicionar() {
-  const { adicionarConta, adicionarInvestimento } = useDados()
+  const { adicionarConta, adicionarInvestimento, adicionarGasto } = useDados()
+  const avisar = useAviso()
   const dialogo = useRef(null)
   const [aberto, setAberto] = useState(false)
-  const avisar = useAviso()
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
 
   useEffect(() => {
     const d = dialogo.current
     if (aberto && !d.open) {
       d.showModal()
-      // Já deixa o campo Nome pronto para digitar.
-      d.querySelector('input[type="text"]')?.focus()
+      // Já deixa o primeiro campo pronto para digitar (o valor, no gasto).
+      d.querySelector('[data-foco], input[type="text"]')?.focus()
     }
     if (!aberto && d.open) d.close()
   }, [aberto])
@@ -26,6 +27,13 @@ export default function BotaoAdicionar() {
   function abrir() {
     setVez((v) => v + 1)
     setAberto(true)
+  }
+
+  function salvarGasto(gasto) {
+    adicionarGasto(gasto)
+    setAberto(false)
+    const cat = categoriaGasto(gasto.categoria)
+    avisar(`Gasto de ${formatarReais(gasto.valor)} em ${cat.nome} adicionado`)
   }
 
   function salvarConta(conta) {
@@ -63,7 +71,15 @@ export default function BotaoAdicionar() {
               ✕
             </button>
           </div>
-          {aberto && <Formulario key={vez} onSalvarConta={salvarConta} onSalvarInvestimento={salvarInvestimento} />}
+          {aberto && (
+            <Formulario
+              key={vez}
+              tipoInicial="gasto"
+              onSalvarGasto={salvarGasto}
+              onSalvarConta={salvarConta}
+              onSalvarInvestimento={salvarInvestimento}
+            />
+          )}
         </div>
       </dialog>
     </>

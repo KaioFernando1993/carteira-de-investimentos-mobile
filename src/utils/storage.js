@@ -8,6 +8,7 @@ export const DADOS_INICIAIS = {
   contas: [], // { id, nome, valor, diaVencimento, tipo, variavel, totalParcelas, parcelasPagas, mesInicio }
   contasMes: [], // { contaId, mes, valorReal, pago }
   investimentos: [], // { id, nome, local, tipo, valorAtual, aporteMensal, paraAposentadoria }
+  gastos: [], // { id, data: 'AAAA-MM-DD', valor, categoria, descricao } (gastos do dia a dia)
   // Data de nascimento, sexo ('M' ou 'F') e tempo já contribuído (anos e meses)
   // informado em "mesReferencia". O tempo que falta é calculado pelo app.
   aposentadoria: { dataNascimento: '', sexo: '', contribuidoAnos: 0, contribuidoMeses: 0, mesReferencia: '' },
@@ -36,6 +37,8 @@ export function normalizar(salvo) {
     usuario: { ...DADOS_INICIAIS.usuario, ...salvo.usuario },
     aposentadoria: { ...DADOS_INICIAIS.aposentadoria, ...migrarAposentadoria(salvo.aposentadoria) },
     // Investimentos antigos sem mês de referência: passam a valer a partir de agora.
+    // Dados de antes dos gastos do dia a dia (8.4) não têm essa lista: começa vazia.
+    gastos: Array.isArray(salvo.gastos) ? salvo.gastos.filter((g) => g && typeof g.data === 'string') : [],
     investimentos: (salvo.investimentos || []).map((i) => (i.mesReferencia ? i : { ...i, mesReferencia: mesAtual() })),
   }
 }
