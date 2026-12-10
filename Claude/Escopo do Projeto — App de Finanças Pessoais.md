@@ -38,20 +38,25 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 
 ## 3. Telas
 
-São quatro telas, ligadas por um menu de navegação presente em todas (no celular, o menu fica fixo embaixo). O menu tem o botão de modo claro/escuro.
+São quatro telas, ligadas por um menu de navegação presente em todas (no celular, o menu fica fixo embaixo). O menu tem o botão de modo claro/escuro. Toda tela tem o botão 👁 ao lado do título e o botão "+" flutuante.
 
 ### 3.1 Início (resumo)
 
 - Nome do usuário (saudação)
+- Botão 👁 ao lado da saudação (e do título das outras telas): esconde todos os valores do app (R$ •••••) e a escolha fica guardada
 - Card com a próxima conta a pagar: nome, valor e data; se houver uma atrasada, mostra a atrasada em destaque
-- Resumo do mês: salário calculado, total de contas, aportes e saldo
+  - Botão "Paguei", com aviso e opção de desfazer; na conta variável, campo para o valor real antes de pagar
+- Card "Quanto sobra no mês": saldo, quanto dá para gastar por dia até o fim do mês e os gastos de hoje
+- Resumo do mês: salário calculado, total de contas, gastos do dia a dia e aportes
 - Aviso quando as horas do mês ainda não foram informadas
 
 ### 3.2 Gerenciar lançamentos
 
 - Seus dados: nome e salário base
 - Horas do mês: mês, horas esperadas e trabalhadas, com prévia do valor da hora e do salário; lista dos meses já informados
-- Formulário de lançamento: tipo (conta fixa, parcelada ou investimento), nome, valor, dia e parcelas
+- Formulário de lançamento: tipo (gasto, conta fixa, parcelada ou investimento), nome, valor, dia e parcelas
+  - Gasto: valor, categoria, descrição (opcional) e data (hoje, por padrão)
+  - O mesmo formulário abre pelo botão "+" flutuante, em qualquer tela, já no tipo gasto
   - Opção "conta variável" nas contas fixas
   - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal, prévia do rendimento atual
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
@@ -73,8 +78,9 @@ São quatro telas, ligadas por um menu de navegação presente em todas (no celu
 - Seletor de mês (anterior / próximo / hoje)
 - Lista de todas as contas daquele mês, com caixa para marcar como paga e status (vence, atrasada, paga)
 - Campo para o valor real das contas variáveis
-- Salário do mês, total de contas, aportes e saldo
-- Gráfico dos últimos 6 meses: salário × contas e aportes
+- Salário do mês, total de contas, gastos do dia a dia, aportes e saldo
+- Gastos do dia a dia do mês: total por categoria (com barras) e a lista, com botão de excluir (e desfazer)
+- Gráfico dos últimos 6 meses: salário × contas, gastos e aportes
 
 ## 4. Regras de negócio e fórmulas
 
@@ -87,8 +93,14 @@ O salário do mês é o valor da hora vezes as horas realmente trabalhadas.
 Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$ 20 por hora × 200 = R$ 4.000.
 
 ```latex
-\text{Saldo do mês} = \text{Salário do mês} - \text{Contas do mês} - \text{Aportes do mês}
+\text{Saldo do mês} = \text{Salário do mês} - \text{Contas do mês} - \text{Aportes do mês} - \text{Gastos do mês}
 ```
+
+```latex
+\text{Dá para gastar por dia} = \frac{\text{Saldo do mês}}{\text{Dias que faltam no mês, contando hoje}}
+```
+
+Exemplo: saldo de R$ 3.300 no dia 10 de dezembro → faltam 22 dias → R$ 150 por dia. Se o saldo for negativo, o app avisa que as saídas já passaram do salário.
 
 **Salário e contas**
 
@@ -97,6 +109,8 @@ Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$
 - **Conta variável:** conta fixa com valor previsto; o valor real informado no mês substitui o previsto no cálculo.
 - **Conta parcelada:** entra a partir do mês do cadastro, só nos meses em que ainda há parcela; parcelas restantes = total − pagas. Na edição, "parcelas pagas até hoje" é convertido para manter os meses anteriores iguais.
 - **Conta paga:** cada conta pode ser marcada como paga em cada mês; a marcação não muda o saldo, só o status.
+- **Gasto do dia a dia:** compra avulsa (mercado, gasolina...) com categoria; entra só no mês da data dele e sai do saldo na hora.
+- **Valores escondidos:** com o 👁 ligado, todo valor em reais vira "R$ •••••" (também nos gráficos); os campos dos formulários continuam mostrando o número para poder editar.
 - **Próxima conta:** primeiro a atrasada mais antiga (até 12 meses atrás); se não houver, a não paga de menor vencimento a partir de hoje; se não houver mais no mês, a primeira do mês seguinte. Dia 31 em mês curto vira o último dia do mês.
 - **Aportes:** o aporte mensal de cada investimento sai do saldo do mês, como uma conta.
 
@@ -132,7 +146,7 @@ Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$
 
 ## 5. Modelo de dados
 
-Seis estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central e o tema escolhido ficam em chaves separadas.
+Sete estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central, o tema escolhido e a opção de esconder os valores (`financas-pessoais:ocultar-valores`) ficam em chaves separadas.
 
 | Estrutura | Campos |
 | --- | --- |
@@ -142,6 +156,9 @@ Seis estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. 
 | ContaMes | contaId, mes (AAAA-MM), valorReal, pago (sim ou não) |
 | Investimento | id, nome, local (banco ou corretora), tipo, indexador, taxa, valorAtual, mesReferencia, aporteMensal, paraAposentadoria (sim ou não), meta ({ valor, data } ou nulo) |
 | Aposentadoria | dataNascimento, sexo, contribuidoAnos, contribuidoMeses, mesReferencia |
+| Gasto | id, data (AAAA-MM-DD), valor, categoria (mercado, alimentacao, transporte, casa, saude, lazer, compras ou outros), descricao |
+
+Dados salvos antes dos gastos (8.4) não têm a lista `gastos`: a migração em `normalizar()` cria a lista vazia.
 
 Exemplo de um investimento com meta:
 
@@ -266,8 +283,8 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 
 - [x] 8.1 Botão "+" flutuante em todas as telas: abre uma gaveta com o formulário (conta fixa, parcelada ou investimento) e salva sem trocar de tela
 - [ ] 8.2 Notificações de vencimento ("Aluguel vence amanhã"); no iPhone, só a partir do iOS 16.4
-- [ ] 8.3 Marcar a próxima conta como paga direto do Início (botão "Paguei" ou deslizar)
-- [ ] 8.4 Gastos do dia a dia (mercado, gasolina...) com categoria e quanto sobra no mês em tempo real
+- [x] 8.3 Marcar a próxima conta como paga direto do Início: botão "Paguei" com desfazer (e valor real na conta variável)
+- [x] 8.4 Gastos do dia a dia (mercado, gasolina...) com categoria e quanto sobra no mês em tempo real, com quanto dá para gastar por dia
 
 *Cara de app*
 
@@ -280,7 +297,7 @@ Ordem sugerida para começar: 8.1, 8.3, 8.11 e 8.12 (rápidas e de muito impacto
 *Segurança e dados*
 
 - [ ] 8.10 Bloqueio ao abrir o app, com digital, rosto ou PIN
-- [ ] 8.11 Botão 👁 para esconder os valores (R$ •••••)
+- [x] 8.11 Botão 👁 ao lado do título de todas as telas para esconder os valores (R$ •••••) no app todo, lembrado entre aberturas
 - [ ] 8.12 Lembrete de backup no Início após 30 dias, com o botão de exportar ali mesmo
 - [ ] 8.13 Backup automático no Google Drive (exige login do Google)
 

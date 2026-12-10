@@ -42,7 +42,9 @@ o web: pergunte se o Kaio quer levar para o outro também.
 
 ```
 src/
-  components/  Menu (barra inferior no celular), Card, Formulario, ListaItens, ResumoMeta
+  components/  Menu (barra inferior no celular), Card, Formulario, ListaItens, ResumoMeta,
+               BotaoAdicionar (botão + e gaveta), Aviso (avisos com "Desfazer"),
+               TituloPagina (título de cada tela + botão 👁)
   pages/       Inicio, Lancamentos (inclui card de Backup), Investimentos, Contas
   utils/
     calculos.js     salário, contas do mês, próxima conta, INSS, aposentadoria, evolução, metas
@@ -52,6 +54,7 @@ src/
     DadosContext.jsx  estado global + ações
     backup.js       exportar e importar .json, armazenamento persistente
     tema.js
+    privacidade.js  esconder os valores (botão 👁)
   styles/global.css
 scripts/gerar-icones.mjs  gera os PNGs de public/icons (npm run icones)
 .github/workflows/deploy.yml  build + publicação no GitHub Pages
@@ -62,6 +65,7 @@ Chaves no localStorage:
 - `financas-pessoais:tema`
 - `financas-pessoais:indices`
 - `financas-pessoais:ultimo-backup`
+- `financas-pessoais:ocultar-valores` (botão 👁)
 
 **Não mude a chave dos dados sem migração.** Mudanças no formato dos dados precisam de migração em
 `normalizar()` (storage.js), para não perder o que já está no celular do usuário.
