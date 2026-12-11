@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Gaveta from './Gaveta.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
+import { vibrar } from '../utils/vibrar.js'
 import { calcularSalarioMes, formatarReais, horasDoMes, nomeDoMes } from '../utils/calculos.js'
 
 // Gaveta para informar as horas de um mês (o salário do mês sai daqui).
@@ -34,6 +35,7 @@ function FormHoras({ mes, onFechar }) {
     }
     salvarHoras({ mes, horasEsperadas: Number(esperadas), horasTrabalhadas: Number(trabalhadas) || 0 })
     onFechar()
+    vibrar()
     avisar(`Horas de ${nomeDoMes(mes).toLowerCase()} salvas`)
   }
 

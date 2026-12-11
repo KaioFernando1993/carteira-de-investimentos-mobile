@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { carregarDados, gerarId, salvarDados } from './storage.js'
 import { mesDe } from './calculos.js'
 import { atualizarAvisos } from './avisos.js'
+import { vibrar } from './vibrar.js'
 
 const DadosContext = createContext(null)
 
@@ -96,6 +97,8 @@ export function DadosProvider({ children }) {
 
     // Atualiza o registro mensal de uma conta (pago / valor real).
     atualizarContaMes(contaId, mes, mudancas) {
+      // 8.7: "tic-tic" ao marcar como paga (lista, calendário ou botão Paguei).
+      if (mudancas.pago === true) vibrar('paga')
       setDados((d) => {
         const atual = d.contasMes.find((r) => r.contaId === contaId && r.mes === mes) || {
           contaId,

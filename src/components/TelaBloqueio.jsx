@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apagarTudo, conferirPin, desbloquearComBiometria, esperaRestante, lerBloqueio } from '../utils/bloqueio.js'
+import { vibracaoLigada } from '../utils/vibrar.js'
 import './TelaBloqueio.css'
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'apagar']
@@ -68,7 +69,7 @@ export default function TelaBloqueio({ onDesbloquear }) {
       const restante = esperaRestante()
       setEspera(restante)
       setErro(restante > 0 ? 'Muitas tentativas.' : 'PIN errado. Tente de novo.')
-      navigator.vibrate?.(150)
+      if (vibracaoLigada()) navigator.vibrate?.(150)
     },
     [tamanho, onDesbloquear, usarBiometria],
   )

@@ -63,6 +63,7 @@ src/
     tema.js         tema claro/escuro/automático (TemaContext, usado pelo App e por Ajustes)
     privacidade.js  esconder os valores (botão 👁)
     avisos.js       avisos de vencimento (lado do app)
+    vibrar.js       vibração leve (8.7): "paga" e "salvar"; respeita a opção em Ajustes
     bloqueio.js     PIN (só o resumo PBKDF2 com sal), digital/rosto (WebAuthn), espera após erros, apagar tudo
 public/sw-avisos.js  avisos de vencimento dentro do service worker (importScripts no vite.config.js)
   styles/global.css
@@ -78,6 +79,7 @@ Chaves no localStorage:
 - `financas-pessoais:ocultar-valores` (botão 👁)
 - `financas-pessoais:avisos` (avisos de vencimento ligados ou não)
 - `financas-pessoais:calendario-minimizado` (calendário da tela Contas minimizado)
+- `financas-pessoais:vibracao` (vibração ligada ou não; ligada por padrão)
 - `financas-pessoais:bloqueio` (resumo do PIN, chave da digital/rosto e erros; fica fora do backup)
 
 No Cache Storage, `financas-avisos/estado-avisos.json` guarda as contas não pagas e os avisos já mostrados,

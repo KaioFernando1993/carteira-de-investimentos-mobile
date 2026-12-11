@@ -3,6 +3,7 @@ import Gaveta from './Gaveta.jsx'
 import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
+import { vibrar } from '../utils/vibrar.js'
 
 // Botões ✏️ (editar) e 🗑️ (excluir) das listas de contas e investimentos.
 export function BotoesItem({ nome, onEditar, onExcluir }) {
@@ -37,12 +38,14 @@ export function useEdicaoItens() {
   function salvarConta(conta, id) {
     d.editarConta(id, conta)
     setEditando(null)
+    vibrar()
     avisar(`Conta "${conta.nome}" atualizada`)
   }
 
   function salvarInvestimento(inv, id) {
     d.editarInvestimento(id, inv)
     setEditando(null)
+    vibrar()
     avisar(`Investimento "${inv.nome}" atualizado`)
   }
 

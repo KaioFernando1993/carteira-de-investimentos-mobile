@@ -5,6 +5,7 @@ import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { categoriaGasto, formatarReais } from '../utils/calculos.js'
+import { vibrar } from '../utils/vibrar.js'
 import './BotaoAdicionar.css'
 
 // Botão "+" flutuante, presente em todas as telas. Abre o formulário numa gaveta
@@ -38,6 +39,7 @@ export default function BotaoAdicionar() {
   function salvarGasto(gasto) {
     adicionarGasto(gasto)
     setAberto(false)
+    vibrar()
     const cat = categoriaGasto(gasto.categoria)
     avisar(`Gasto de ${formatarReais(gasto.valor)} em ${cat.nome} adicionado`)
   }
@@ -45,12 +47,14 @@ export default function BotaoAdicionar() {
   function salvarConta(conta) {
     adicionarConta(conta)
     setAberto(false)
+    vibrar()
     avisar(`Conta "${conta.nome}" adicionada`)
   }
 
   function salvarInvestimento(inv) {
     adicionarInvestimento(inv)
     setAberto(false)
+    vibrar()
     avisar(`Investimento "${inv.nome}" adicionado`)
   }
 

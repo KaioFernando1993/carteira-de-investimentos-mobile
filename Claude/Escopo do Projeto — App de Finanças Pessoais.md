@@ -94,7 +94,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
 - Backup: exportar e restaurar o arquivo .json
 - Bloqueio do app: ativar com PIN (4 a 6 números), usar digital ou rosto, trocar o PIN e desligar (pedindo o PIN atual)
-- Aparência: Claro, Escuro ou Automático (segue o celular)
+- Aparência: Claro, Escuro ou Automático (segue o celular); e "Vibrar ao marcar uma conta como paga e ao salvar" (só aparece onde o aparelho vibra)
 - O endereço antigo da tela Lançamentos (#/lancamentos) leva para Ajustes
 
 ## 4. Regras de negócio e fórmulas
@@ -293,7 +293,7 @@ Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/ca
 
 **Fase 8 — Melhorias do app de celular (ideias)**
 
-Falta a 8.7. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
+Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
 
 *Uso no dia a dia*
 
@@ -305,7 +305,7 @@ Falta a 8.7. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9
 *Cara de app*
 
 - [x] 8.5 Atalhos ao segurar o ícone do app, no Android: "Novo gasto" e "Nova conta" (abrem a gaveta do + no tipo certo), "Contas do mês" e "Informar horas" (abre as horas do mês atual). Pelo `shortcuts` do manifesto; com o bloqueio ligado, pede o PIN antes
-- [ ] 8.7 Vibração leve ao marcar uma conta como paga ou ao salvar (só no Android)
+- [x] 8.7 Vibração leve ao marcar uma conta como paga ("tic-tic", na lista, no calendário e no Paguei) e ao salvar (toque curto). Só no Android (o iPhone não deixa sites vibrarem); dá para desligar em Ajustes → Aparência
 - [x] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita (centavos pela direita, como nos apps de banco)
 
 *Segurança e dados*

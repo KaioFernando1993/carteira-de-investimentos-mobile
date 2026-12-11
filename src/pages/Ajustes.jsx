@@ -8,6 +8,7 @@ import { formatarTempo, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/ca
 import { exportarBackup, lerBackup, ultimoBackup } from '../utils/backup.js'
 import { ativarAvisos, avisosSuportados, desativarAvisos, lerConfigAvisos, permissaoAvisos, testarAviso } from '../utils/avisos.js'
 import { useTema } from '../utils/tema.js'
+import { definirVibracao, vibracaoLigada, vibracaoSuportada, vibrar } from '../utils/vibrar.js'
 import './Ajustes.css'
 
 // Ajustes: o que se configura uma vez e muda pouco.
@@ -38,6 +39,7 @@ function DadosUsuario() {
     e.preventDefault()
     salvarUsuario({ nome: nome.trim(), salarioBase: Math.round((Number(salario) || 0) * 100) / 100 })
     setSalvo(true)
+    vibrar()
     setTimeout(() => setSalvo(false), 2000)
   }
 
@@ -87,6 +89,7 @@ function DadosAposentadoria() {
     e.preventDefault()
     salvarAposentadoria(novo)
     setSalvo(true)
+    vibrar()
     setTimeout(() => setSalvo(false), 2000)
   }
 
@@ -300,6 +303,26 @@ function Aparencia() {
         ))}
       </div>
       <p className="aviso">No automático, o app segue o modo claro ou escuro do celular.</p>
+      <Vibracao />
     </Card>
+  )
+}
+
+// 8.7: ligar ou desligar a vibração leve (só aparece onde o aparelho vibra).
+function Vibracao() {
+  const [ligada, setLigada] = useState(vibracaoLigada)
+  if (!vibracaoSuportada()) return null
+
+  function mudar(e) {
+    definirVibracao(e.target.checked)
+    setLigada(e.target.checked)
+    if (e.target.checked) vibrar('paga') // para sentir como é
+  }
+
+  return (
+    <label className="formulario-check ajuste-vibracao">
+      <input type="checkbox" checked={ligada} onChange={mudar} />
+      Vibrar ao marcar uma conta como paga e ao salvar
+    </label>
   )
 }
