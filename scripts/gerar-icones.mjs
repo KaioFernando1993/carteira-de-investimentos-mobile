@@ -80,7 +80,7 @@ function cor(x, y, { cheio, escala }) {
   return AZUL
 }
 
-function icone(tamanho, opcoes) {
+function icone(tamanho, opcoes, desenho = cor) {
   const pixels = Buffer.alloc(tamanho * tamanho * 4)
   const A = 4 // anti-serrilhado: 4x4 amostras por pixel
   for (let y = 0; y < tamanho; y++) {
@@ -88,7 +88,7 @@ function icone(tamanho, opcoes) {
       let r = 0, g = 0, b = 0, a = 0
       for (let sy = 0; sy < A; sy++) {
         for (let sx = 0; sx < A; sx++) {
-          const c = cor((x + (sx + 0.5) / A) / tamanho, (y + (sy + 0.5) / A) / tamanho, opcoes)
+          const c = desenho((x + (sx + 0.5) / A) / tamanho, (y + (sy + 0.5) / A) / tamanho, opcoes)
           if (c) {
             r += c[0]; g += c[1]; b += c[2]; a += 1
           }
@@ -115,5 +115,41 @@ const arquivos = [
 ]
 for (const [caminho, tamanho, opcoes] of arquivos) {
   writeFileSync(caminho, icone(tamanho, opcoes))
+  console.log('gerado', caminho)
+}
+
+// ---- Ícones dos atalhos (8.5): segurar o ícone do app no Android ----
+// Círculo azul com um desenho branco no meio (o Android recorta em círculo).
+const dentro = (u, a, b) => u >= a && u <= b
+const desenhos = {
+  // + (novo gasto)
+  gasto: (u, v) => (dentro(u, 0.44, 0.56) && dentro(v, 0.24, 0.76)) || (dentro(v, 0.44, 0.56) && dentro(u, 0.24, 0.76)),
+  // recibo com linhas (nova conta)
+  conta: (u, v) => {
+    const borda = dentro(u, 0.28, 0.72) && dentro(v, 0.2, 0.8) && !(dentro(u, 0.34, 0.66) && dentro(v, 0.26, 0.74))
+    const linhas = dentro(u, 0.38, 0.62) && [0.36, 0.48, 0.6].some((l) => dentro(v, l, l + 0.05))
+    return borda || linhas
+  },
+  // calendário (contas do mês)
+  calendario: (u, v) => {
+    const borda = dentro(u, 0.2, 0.8) && dentro(v, 0.24, 0.8) && !(dentro(u, 0.26, 0.74) && dentro(v, 0.38, 0.74))
+    const argolas = (dentro(u, 0.33, 0.39) || dentro(u, 0.61, 0.67)) && dentro(v, 0.16, 0.3)
+    const dias = [0.31, 0.46, 0.61].some((a) => dentro(u, a, a + 0.08)) && [0.44, 0.58].some((b) => dentro(v, b, b + 0.08))
+    return borda || argolas || dias
+  },
+  // relógio (informar horas)
+  horas: (u, v) => {
+    const d = Math.hypot(u - 0.5, v - 0.5)
+    const aro = d <= 0.31 && d >= 0.25
+    const ponteiros = (dentro(u, 0.47, 0.53) && dentro(v, 0.3, 0.53)) || (dentro(v, 0.47, 0.53) && dentro(u, 0.47, 0.66))
+    return aro || ponteiros
+  },
+}
+for (const [nome, desenho] of Object.entries(desenhos)) {
+  const caminho = `public/icons/atalho-${nome}.png`
+  writeFileSync(caminho, icone(96, {}, (x, y) => {
+    if (Math.hypot(x - 0.5, y - 0.5) > 0.5) return null
+    return desenho(x, y) ? BRANCO : AZUL
+  }))
   console.log('gerado', caminho)
 }

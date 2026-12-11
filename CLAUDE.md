@@ -66,7 +66,7 @@ src/
     bloqueio.js     PIN (só o resumo PBKDF2 com sal), digital/rosto (WebAuthn), espera após erros, apagar tudo
 public/sw-avisos.js  avisos de vencimento dentro do service worker (importScripts no vite.config.js)
   styles/global.css
-scripts/gerar-icones.mjs  gera os PNGs de public/icons (npm run icones)
+scripts/gerar-icones.mjs  gera os PNGs de public/icons, inclusive os atalhos atalho-*.png (npm run icones)
 .github/workflows/deploy.yml  build + publicação no GitHub Pages
 ```
 
@@ -106,6 +106,8 @@ para o service worker ler (ele não acessa o localStorage).
   3. roda o workflow (Actions → Run workflow);
   4. abre o app no celular duas vezes, com internet;
   5. privatiza de novo.
+- Atalhos do ícone (Android): `shortcuts` no manifesto (vite.config.js). `#/?novo=gasto|conta` abre a gaveta do +
+  (BotaoAdicionar) e `#/contas?horas=1` abre as horas (Contas); o parâmetro é apagado do endereço depois de usado.
 - **O endereço não pode mudar** (mesmo usuário e mesmo nome de repo): os dados ficam presos a ele.
 
 ## Combinados de trabalho

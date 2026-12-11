@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Gaveta from './Gaveta.jsx'
 import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
@@ -13,11 +14,26 @@ export default function BotaoAdicionar() {
   const avisar = useAviso()
   const [aberto, setAberto] = useState(false)
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
+  const [tipo, setTipo] = useState('gasto')
+  const [parametros, setParametros] = useSearchParams()
 
-  function abrir() {
+  function abrir(novoTipo = 'gasto') {
+    setTipo(novoTipo)
     setVez((v) => v + 1)
     setAberto(true)
   }
+
+  // Atalho do ícone (8.5): "#/?novo=gasto" ou "#/?novo=conta" já abre a gaveta no tipo certo.
+  const novo = parametros.get('novo')
+  useEffect(() => {
+    if (!novo) return
+    const tipos = { gasto: 'gasto', conta: 'fixa', investimento: 'investimento' }
+    if (tipos[novo]) abrir(tipos[novo])
+    setParametros((p) => {
+      p.delete('novo')
+      return p
+    }, { replace: true })
+  }, [novo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function salvarGasto(gasto) {
     adicionarGasto(gasto)
@@ -40,7 +56,7 @@ export default function BotaoAdicionar() {
 
   return (
     <>
-      <button className="fab" onClick={abrir} aria-label="Novo lançamento" title="Novo lançamento">
+      <button className="fab" onClick={() => abrir()} aria-label="Novo lançamento" title="Novo lançamento">
         <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -49,7 +65,7 @@ export default function BotaoAdicionar() {
       <Gaveta aberto={aberto} onFechar={() => setAberto(false)} titulo="Novo lançamento">
         <Formulario
           key={vez}
-          tipoInicial="gasto"
+          tipoInicial={tipo}
           onSalvarGasto={salvarGasto}
           onSalvarConta={salvarConta}
           onSalvarInvestimento={salvarInvestimento}

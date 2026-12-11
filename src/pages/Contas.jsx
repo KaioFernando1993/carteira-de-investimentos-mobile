@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
@@ -27,6 +28,19 @@ export default function Contas() {
   const { dados, atualizarContaMes } = useDados()
   const [mes, setMes] = useState(mesDe())
   const [horasAberta, setHorasAberta] = useState(false)
+  const [parametros, setParametros] = useSearchParams()
+
+  // Atalho do ícone (8.5): "#/contas?horas=1" já abre as horas do mês atual.
+  const pedeHoras = parametros.get('horas')
+  useEffect(() => {
+    if (!pedeHoras) return
+    setMes(mesDe())
+    setHorasAberta(true)
+    setParametros((p) => {
+      p.delete('horas')
+      return p
+    }, { replace: true })
+  }, [pedeHoras]) // eslint-disable-line react-hooks/exhaustive-deps
   const edicao = useEdicaoItens()
   const resumo = resumoDoMes(dados, mes)
   const encerradas = contasEncerradas(dados, mes)

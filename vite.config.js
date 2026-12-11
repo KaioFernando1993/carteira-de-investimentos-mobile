@@ -31,6 +31,14 @@ export default defineConfig({
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // Atalhos (8.5): segurar o ícone do app no Android mostra estas opções.
+        // O app lê o endereço ao abrir (?novo=..., ?horas=1) e já abre a gaveta certa.
+        shortcuts: [
+          { name: 'Novo gasto', short_name: 'Gasto', description: 'Lançar um gasto do dia a dia', url: './#/?novo=gasto', icons: [{ src: 'icons/atalho-gasto.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Nova conta', short_name: 'Conta', description: 'Cadastrar uma conta fixa ou parcelada', url: './#/?novo=conta', icons: [{ src: 'icons/atalho-conta.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Contas do mês', short_name: 'Contas', description: 'Ver e marcar as contas do mês', url: './#/contas', icons: [{ src: 'icons/atalho-calendario.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Informar horas', short_name: 'Horas', description: 'Informar as horas trabalhadas do mês', url: './#/contas?horas=1', icons: [{ src: 'icons/atalho-horas.png', sizes: '96x96', type: 'image/png' }] },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
