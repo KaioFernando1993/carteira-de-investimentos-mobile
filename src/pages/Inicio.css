@@ -24,3 +24,31 @@
 .sobra-valor { display: block; font-size: 1.9rem; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
 .sobra-det { margin: 4px 0 0; color: var(--texto-2); }
 .sobra-det strong { color: var(--texto); }
+
+/* 8.14: contas do mês (barra dividida em partes) */
+.cm-destaque { margin: 0 0 10px; color: var(--texto-2); }
+.cm-destaque strong { color: var(--texto); font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.cm-barra { display: flex; gap: 2px; height: 12px; border-radius: 4px; overflow: hidden; background: var(--fundo); }
+.cm-parte { min-width: 4px; }
+.cm-legenda { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cm-legenda li { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; }
+.cm-rotulo { flex: 1; }
+.cm-rotulo small { color: var(--texto-2); }
+.cm-valor { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cm-ponto {
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+}
+[data-tema='escuro'] .cm-ponto { color: #111; }
+.cm-paga { background: var(--grafico-paga); }
+.cm-avencer { background: var(--grafico-avencer); }
+.cm-atrasada { background: var(--grafico-atrasada); }
+
+/* 8.14: metas */
+.mi-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.mi-topo { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.mi-topo span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mi-barra { height: 8px; border-radius: 4px; background: var(--fundo); overflow: hidden; }
+.mi-barra span { display: block; height: 100%; border-radius: 4px; background: var(--primaria); }
+.mi-det { display: block; margin-top: 4px; color: var(--texto-2); font-size: 0.85rem; }

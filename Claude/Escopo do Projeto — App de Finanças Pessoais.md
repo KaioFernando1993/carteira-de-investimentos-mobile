@@ -50,6 +50,8 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Botão 👁 ao lado da saudação (e do título das outras telas): esconde todos os valores do app (R$ •••••) e a escolha fica guardada
 - Card com a próxima conta a pagar: nome, valor e data; se houver uma atrasada, mostra a atrasada em destaque
   - Botão "Paguei", com aviso e opção de desfazer; na conta variável, campo para o valor real antes de pagar
+- Card "Contas do mês": quanto já pagou de quanto, numa barra dividida em pagas (verde), a vencer (azul) e atrasadas (vermelho), nessa ordem para o verde e o vermelho não ficarem lado a lado; legenda com símbolo, quantidade e valor; "Falta pagar" e quantas contas foram pagas
+- Card "Metas": cada investimento com meta, com barra de progresso, % e "R$ X de R$ Y" (e o prazo); some se não houver metas
 - Card "Quanto sobra no mês": saldo, quanto dá para gastar por dia até o fim do mês e os gastos de hoje
 - Resumo do mês: salário calculado, total de contas, gastos do dia a dia e aportes
 - Tocar no card "Salário do mês" abre a gaveta das horas do mês
@@ -291,7 +293,7 @@ Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/ca
 
 **Fase 8 — Melhorias do app de celular (ideias)**
 
-Faltam 8.5, 8.7 e 8.14. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
+Falta a 8.7. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
 
 *Uso no dia a dia*
 
@@ -302,7 +304,7 @@ Faltam 8.5, 8.7 e 8.14. A 8.17 entrou depois, a pedido. A numeração foi mantid
 
 *Cara de app*
 
-- [ ] 8.5 Atalhos ao segurar o ícone ("Nova conta", "Contas do mês"), no Android
+- [x] 8.5 Atalhos ao segurar o ícone do app, no Android: "Novo gasto" e "Nova conta" (abrem a gaveta do + no tipo certo), "Contas do mês" e "Informar horas" (abre as horas do mês atual). Pelo `shortcuts` do manifesto; com o bloqueio ligado, pede o PIN antes
 - [ ] 8.7 Vibração leve ao marcar uma conta como paga ou ao salvar (só no Android)
 - [x] 8.8 Teclado numérico automático e valor em R$ formatado enquanto digita (centavos pela direita, como nos apps de banco)
 
@@ -313,7 +315,7 @@ Faltam 8.5, 8.7 e 8.14. A 8.17 entrou depois, a pedido. A numeração foi mantid
 
 *Visual e informação*
 
-- [ ] 8.14 Início com mini-gráfico de quanto já pagou e quanto falta no mês, e o progresso das metas
+- [x] 8.14 Início com o cartão "Contas do mês" (barra dividida em pagas, a vencer e atrasadas, com legenda, "Falta pagar" e quantas foram pagas) e o cartão "Metas" (barra de progresso e % de cada meta)
 - [x] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento (cores por situação; tocar no dia mostra as contas; dá para minimizar)
 - [x] 8.17 Cadastro no primeiro acesso: nome, sexo, data de nascimento, salário base (opcional) e senha (PIN, opcional, com digital/rosto); "Restaurar backup" no primeiro passo; quem já usa só vê se faltar algo
 

@@ -6,7 +6,8 @@ import { useAviso } from '../components/Aviso.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import GavetaHoras from '../components/GavetaHoras.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, sobraDoMes } from '../utils/calculos.js'
+import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, situacaoMeta, sobraDoMes } from '../utils/calculos.js'
+import { useIndices } from '../utils/taxas.js'
 import './Inicio.css'
 
 export default function Inicio() {
@@ -38,7 +39,9 @@ export default function Inicio() {
         )}
       </Card>
 
+      <ContasDoMes contas={resumo.contas} mes={mes} />
       <Sobra resumo={resumo} mes={mes} />
+      <Metas />
 
       <h2>Resumo de {nomeDoMes(mes)}</h2>
       <div className="grade-cards">
@@ -138,3 +141,91 @@ function Sobra({ resumo, mes }) {
   )
 }
 
+// 8.14: quanto já pagou e quanto falta das contas do mês, numa barra dividida em partes.
+// Ordem fixa: pagas, a vencer, atrasadas (assim o verde e o vermelho nunca ficam lado a lado).
+const PARTES = [
+  { id: 'paga', rotulo: 'Pagas', simbolo: '✓' },
+  { id: 'avencer', rotulo: 'A vencer', simbolo: '○' },
+  { id: 'atrasada', rotulo: 'Atrasadas', simbolo: '!' },
+]
+
+function ContasDoMes({ contas, mes }) {
+  if (contas.length === 0) return null
+  const hoje = new Date(new Date().toDateString())
+  const grupos = { paga: [], avencer: [], atrasada: [] }
+  for (const c of contas) grupos[c.pago ? 'paga' : c.vencimento < hoje ? 'atrasada' : 'avencer'].push(c)
+  const soma = (lista) => lista.reduce((t, c) => t + c.valor, 0)
+  const total = soma(contas)
+  const pago = soma(grupos.paga)
+  const partes = PARTES.map((p) => ({ ...p, n: grupos[p.id].length, valor: soma(grupos[p.id]) })).filter((p) => p.n > 0)
+  const descricao = partes.map((p) => `${p.rotulo}: ${formatarReais(p.valor)}`).join(', ')
+
+  return (
+    <Card titulo={`Contas de ${nomeDoMes(mes).split(' ')[0].toLowerCase()}`} className="secao contas-mes">
+      <p className="cm-destaque">
+        <strong>{formatarReais(pago)}</strong> pagos de {formatarReais(total)}
+      </p>
+      {total > 0 && (
+        <div className="cm-barra" role="img" aria-label={descricao}>
+          {partes
+            .filter((p) => p.valor > 0)
+            .map((p) => (
+              <span key={p.id} className={`cm-parte cm-${p.id}`} style={{ flexGrow: p.valor }} title={`${p.rotulo}: ${formatarReais(p.valor)}`} />
+            ))}
+        </div>
+      )}
+      <ul className="cm-legenda">
+        {partes.map((p) => (
+          <li key={p.id}>
+            <span className={`cm-ponto cm-${p.id}`} aria-hidden="true">{p.simbolo}</span>
+            <span className="cm-rotulo">
+              {p.rotulo} <small>({p.n})</small>
+            </span>
+            <span className="cm-valor">{formatarReais(p.valor)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="sobra-det">
+        Falta pagar <strong>{formatarReais(total - pago)}</strong> · {grupos.paga.length} de {contas.length} contas pagas
+      </p>
+    </Card>
+  )
+}
+
+// 8.14: progresso das metas (investimentos com "juntar para um objetivo").
+function Metas() {
+  const { dados } = useDados()
+  const { indices } = useIndices()
+  const metas = dados.investimentos.map((inv) => ({ inv, s: situacaoMeta(inv, indices) })).filter((m) => m.s)
+  if (metas.length === 0) return null
+
+  return (
+    <Card titulo="Metas" className="secao metas-inicio">
+      <ul className="mi-lista">
+        {metas.map(({ inv, s }) => {
+          const pct = s.alvo ? Math.round(s.progresso * 100) : null
+          return (
+            <li key={inv.id}>
+              <div className="mi-topo">
+                <strong>{inv.nome}</strong>
+                {pct !== null && <span className={s.concluida ? 'valor-positivo' : ''}>{s.concluida ? '✓ 100%' : `${pct}%`}</span>}
+              </div>
+              {pct !== null && (
+                <div className="mi-barra" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`Progresso da meta ${inv.nome}`}>
+                  <span style={{ width: `${pct}%` }} />
+                </div>
+              )}
+              <span className="mi-det">
+                {s.alvo ? `${formatarReais(s.saldo)} de ${formatarReais(s.alvo)}` : `Hoje: ${formatarReais(s.saldo)}`}
+                {s.data && !s.concluida && ` · até ${nomeDoMes(s.data).toLowerCase()}`}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <Link className="link-acao" to="/investimentos">
+        Ver detalhes das metas →
+      </Link>
+    </Card>
+  )
+}
