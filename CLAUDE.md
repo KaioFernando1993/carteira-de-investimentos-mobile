@@ -47,7 +47,9 @@ src/
                EdicaoItens (botões ✏️/🗑️ + gaveta de edição, excluir com Desfazer),
                GavetaHoras (horas do mês, aberta pelo card do salário), Aviso (avisos com "Desfazer"),
                TituloPagina (título de cada tela + botão 👁), CampoReais (valor em R$ formatado),
-               Calendario (vencimentos do mês, na tela Contas)
+               Calendario (vencimentos do mês, na tela Contas),
+               TelaBloqueio (PIN/digital ao abrir; App desmonta o resto enquanto bloqueado),
+               CartaoBloqueio (Ajustes: ligar, digital/rosto, trocar PIN, desligar)
   pages/       Inicio, Contas, Investimentos, Ajustes (meus dados, aposentadoria, avisos, backup, aparência)
                A antiga tela Lançamentos saiu: cadastro pelo +, edição nas listas; #/lancamentos leva a #/ajustes.
   utils/
@@ -60,6 +62,7 @@ src/
     tema.js         tema claro/escuro/automático (TemaContext, usado pelo App e por Ajustes)
     privacidade.js  esconder os valores (botão 👁)
     avisos.js       avisos de vencimento (lado do app)
+    bloqueio.js     PIN (só o resumo PBKDF2 com sal), digital/rosto (WebAuthn), espera após erros, apagar tudo
 public/sw-avisos.js  avisos de vencimento dentro do service worker (importScripts no vite.config.js)
   styles/global.css
 scripts/gerar-icones.mjs  gera os PNGs de public/icons (npm run icones)
@@ -74,6 +77,7 @@ Chaves no localStorage:
 - `financas-pessoais:ocultar-valores` (botão 👁)
 - `financas-pessoais:avisos` (avisos de vencimento ligados ou não)
 - `financas-pessoais:calendario-minimizado` (calendário da tela Contas minimizado)
+- `financas-pessoais:bloqueio` (resumo do PIN, chave da digital/rosto e erros; fica fora do backup)
 
 No Cache Storage, `financas-avisos/estado-avisos.json` guarda as contas não pagas e os avisos já mostrados,
 para o service worker ler (ele não acessa o localStorage).
@@ -88,6 +92,8 @@ para o service worker ler (ele não acessa o localStorage).
 - `npm run build` / `npm run preview`: gerar e testar o `dist/`.
 - Testes no navegador: Playwright (`playwright-core`) com o Chrome instalado, numa pasta temporária, tela de
   390×844, testando também offline (`context.setOffline(true)`).
+  Para a digital/rosto, use o autenticador virtual do Chrome (CDP `WebAuthn.addVirtualAuthenticator`) e abra
+  por `http://localhost:4173` (o WebAuthn não aceita endereço IP como `[::1]`).
 
 ## Publicação e atualização
 

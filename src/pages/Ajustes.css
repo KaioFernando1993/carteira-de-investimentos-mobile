@@ -23,3 +23,7 @@
 .opcoes-tema button span { font-size: 1.3rem; line-height: 1; }
 .opcoes-tema button.selecionado { border-color: var(--primaria); color: var(--primaria); background: var(--fundo); box-shadow: 0 0 0 1px var(--primaria); }
 .opcoes-tema button:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+
+/* Bloqueio do app */
+.bloqueio-config { margin-top: 12px; margin-bottom: 8px; }
+input.campo-pin { letter-spacing: 0.4em; font-size: 1.2rem; }

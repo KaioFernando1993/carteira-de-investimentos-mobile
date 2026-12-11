@@ -1,0 +1,74 @@
+/* Tela de bloqueio: ocupa a tela toda, com teclado numérico próprio */
+.bloqueio {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(32px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));
+  background: var(--fundo);
+  color: var(--texto);
+  overflow-y: auto;
+}
+.bloqueio-topo { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: 4vh; }
+.bloqueio-cadeado { font-size: 2.2rem; line-height: 1; margin-bottom: 8px; }
+.bloqueio h1 { font-size: 1.4rem; margin: 0 0 6px; color: var(--primaria); }
+.bloqueio-instrucao { margin: 0; color: var(--texto-2); }
+
+.bloqueio-pontos { display: flex; gap: 16px; margin: 28px 0 12px; }
+.bloqueio-pontos span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--texto-2); transition: background 0.1s; }
+.bloqueio-pontos span.cheio { background: var(--primaria); border-color: var(--primaria); }
+.bloqueio-pontos.tremer { animation: bloqueio-tremer 0.4s; }
+@keyframes bloqueio-tremer {
+  20%, 60% { transform: translateX(-10px); }
+  40%, 80% { transform: translateX(10px); }
+}
+.bloqueio-erro { min-height: 1.4em; margin: 0; color: var(--negativo); font-size: 0.9rem; }
+
+.bloqueio-teclado { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 28px; justify-content: center; }
+.tecla {
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: 50%;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+  font-size: 1.6rem;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.tecla:active { background: var(--borda); }
+.tecla:disabled { opacity: 0.4; cursor: default; }
+.tecla:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.tecla-icone { background: transparent; box-shadow: none; color: var(--texto-2); font-size: 1.4rem; display: flex; align-items: center; justify-content: center; }
+.tecla-icone svg { width: 32px; height: 32px; color: var(--primaria); }
+.tecla-icone:disabled { opacity: 0; }
+
+.bloqueio-link { border: none; background: none; color: var(--texto-2); font: inherit; font-size: 0.9rem; text-decoration: underline; padding: 8px; cursor: pointer; }
+
+/* Esqueci o PIN */
+.bloqueio-esqueci { max-width: 380px; margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.bloqueio-esqueci p { margin: 0; color: var(--texto-2); line-height: 1.5; }
+.bloqueio-esqueci p strong { color: var(--texto); }
+.bloqueio-esqueci .botao, .bloqueio-esqueci .botao-secundario { width: 100%; padding: 12px 16px; }
+.bloqueio-esqueci .botao { margin-top: 8px; }
+
+/* Telas baixas (celular deitado ou pequeno) */
+@media (max-height: 640px) {
+  .bloqueio-topo { margin-top: 0; }
+  .bloqueio-pontos { margin: 16px 0 8px; }
+  .tecla { width: 60px; height: 60px; font-size: 1.4rem; }
+  .bloqueio-teclado { grid-template-columns: repeat(3, 60px); gap: 10px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloqueio-pontos.tremer { animation: none; }
+}
+
+/* Saiu do app com o bloqueio ligado: esconde o conteúdo (na lista de apps abertos não aparece nada) */
+html.app-escondido .app { visibility: hidden; }

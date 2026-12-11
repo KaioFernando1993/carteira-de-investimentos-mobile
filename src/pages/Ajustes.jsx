@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import Card from '../components/Card.jsx'
+import CartaoBloqueio from '../components/CartaoBloqueio.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { formatarTempo, mesDe, nomeDoMes, tempoAposentadoria } from '../utils/calculos.js'
 import { exportarBackup, lerBackup, ultimoBackup } from '../utils/backup.js'
@@ -15,11 +16,12 @@ export default function Ajustes() {
   return (
     <div>
       <TituloPagina>Ajustes</TituloPagina>
-      <p className="subtitulo">Seus dados, aposentadoria, avisos, backup e aparência.</p>
+      <p className="subtitulo">Seus dados, aposentadoria, avisos, bloqueio, backup e aparência.</p>
 
       <DadosUsuario />
       <DadosAposentadoria />
       <AvisosVencimento />
+      <CartaoBloqueio />
       <Backup />
       <Aparencia />
     </div>

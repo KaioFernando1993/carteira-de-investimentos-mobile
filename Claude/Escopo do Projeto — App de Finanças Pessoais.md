@@ -34,6 +34,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF20 | Bloqueio do app | PIN de 4 a 6 números e, se o celular tiver, digital ou rosto; pede ao abrir e ao voltar depois de mais de 1 minuto fora |
 | RF19 | Modo claro e escuro | Em Ajustes → Aparência (Claro, Escuro ou Automático); a escolha fica salva e, no automático, segue o tema do sistema |
 
 ## 3. Telas
@@ -87,6 +88,7 @@ São quatro telas, ligadas por um menu de navegação presente em todas: Início
 - Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
 - Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
 - Backup: exportar e restaurar o arquivo .json
+- Bloqueio do app: ativar com PIN (4 a 6 números), usar digital ou rosto, trocar o PIN e desligar (pedindo o PIN atual)
 - Aparência: Claro, Escuro ou Automático (segue o celular)
 - O endereço antigo da tela Lançamentos (#/lancamentos) leva para Ajustes
 
@@ -286,7 +288,7 @@ Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/ca
 
 **Fase 8 — Melhorias do app de celular (ideias)**
 
-Faltam 8.5, 8.7, 8.10 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
+Faltam 8.5, 8.7 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
 
 *Uso no dia a dia*
 
@@ -303,7 +305,7 @@ Faltam 8.5, 8.7, 8.10 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 
 
 *Segurança e dados*
 
-- [ ] 8.10 Bloqueio ao abrir o app, com digital, rosto ou PIN
+- [x] 8.10 Bloqueio ao abrir o app, com PIN e digital ou rosto (WebAuthn do celular): pede ao abrir e ao voltar depois de mais de 1 minuto fora; o conteúdo some na lista de apps abertos; depois de 5 erros, espera de 30 s (dobrando); "Esqueci o PIN" apaga os dados do aparelho, com confirmação dupla. Sem servidor, protege contra curiosos, mas os dados não são criptografados
 - [x] 8.11 Botão 👁 ao lado do título de todas as telas para esconder os valores (R$ •••••) no app todo, lembrado entre aberturas
 
 *Visual e informação*
