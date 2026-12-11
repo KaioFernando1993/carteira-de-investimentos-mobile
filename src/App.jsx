@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Menu from './components/Menu.jsx'
 import BotaoAdicionar from './components/BotaoAdicionar.jsx'
-import { AvisoProvider } from './components/Aviso.jsx'
+import { AvisoProvider, useAviso } from './components/Aviso.jsx'
+import TelaCadastro, { precisaCadastro } from './components/TelaCadastro.jsx'
 import TelaBloqueio from './components/TelaBloqueio.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Ajustes from './pages/Ajustes.jsx'
 import Investimentos from './pages/Investimentos.jsx'
 import Contas from './pages/Contas.jsx'
-import { DadosProvider } from './utils/DadosContext.jsx'
+import { DadosProvider, useDados } from './utils/DadosContext.jsx'
 import { PrivacidadeContext, definirValoresOcultos, valoresOcultos } from './utils/privacidade.js'
 import { atualizarOcultarNosAvisos } from './utils/avisos.js'
 import { TemaContext, useTemaDoApp } from './utils/tema.js'
@@ -59,28 +60,43 @@ export default function App() {
       <PrivacidadeContext.Provider value={privacidade}>
         <DadosProvider>
           <AvisoProvider>
-            {bloqueado ? (
-              <TelaBloqueio onDesbloquear={desbloquear} />
-            ) : (
-              <div className="app">
-                <Menu />
-                <main className="conteudo">
-                  <Routes>
-                    <Route path="/" element={<Inicio />} />
-                    <Route path="/contas" element={<Contas />} />
-                    <Route path="/investimentos" element={<Investimentos />} />
-                    <Route path="/ajustes" element={<Ajustes />} />
-                    {/* A antiga tela Lançamentos virou Ajustes (cadastros agora ficam no botão +). */}
-                    <Route path="/lancamentos" element={<Navigate to="/ajustes" replace />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                </main>
-                <BotaoAdicionar />
-              </div>
-            )}
+            {bloqueado ? <TelaBloqueio onDesbloquear={desbloquear} /> : <Conteudo />}
           </AvisoProvider>
         </DadosProvider>
       </PrivacidadeContext.Provider>
     </TemaContext.Provider>
+  )
+}
+
+// O app em si. No primeiro acesso (ou se faltar nome, sexo ou nascimento), mostra antes o cadastro.
+function Conteudo() {
+  const { dados } = useDados()
+  const avisar = useAviso()
+  // Decide uma vez ao abrir: durante o cadastro os dados mudam, mas ele só some ao concluir.
+  const [cadastrando, setCadastrando] = useState(() => precisaCadastro(dados))
+
+  function concluir() {
+    setCadastrando(false)
+    avisar('Tudo pronto! Toque no + para lançar seus gastos e contas.')
+  }
+
+  if (cadastrando) return <TelaCadastro onConcluir={concluir} />
+
+  return (
+    <div className="app">
+      <Menu />
+      <main className="conteudo">
+        <Routes>
+          <Route path="/" element={<Inicio />} />
+          <Route path="/contas" element={<Contas />} />
+          <Route path="/investimentos" element={<Investimentos />} />
+          <Route path="/ajustes" element={<Ajustes />} />
+          {/* A antiga tela Lançamentos virou Ajustes (cadastros agora ficam no botão +). */}
+          <Route path="/lancamentos" element={<Navigate to="/ajustes" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <BotaoAdicionar />
+    </div>
   )
 }

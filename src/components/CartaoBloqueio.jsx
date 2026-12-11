@@ -102,7 +102,7 @@ export default function CartaoBloqueio() {
   )
 }
 
-function CampoPin({ rotulo, value, onChange, foco }) {
+export function CampoPin({ rotulo, value, onChange, foco }) {
   return (
     <label className="campo">
       {rotulo}

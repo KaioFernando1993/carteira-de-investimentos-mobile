@@ -34,12 +34,15 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF21 | Cadastro no primeiro acesso | Nome, sexo, data de nascimento e salário base (opcional), depois a senha (PIN, opcional) e a digital/rosto; aparece de novo só se faltar nome, sexo ou nascimento |
 | RF20 | Bloqueio do app | PIN de 4 a 6 números e, se o celular tiver, digital ou rosto; pede ao abrir e ao voltar depois de mais de 1 minuto fora |
 | RF19 | Modo claro e escuro | Em Ajustes → Aparência (Claro, Escuro ou Automático); a escolha fica salva e, no automático, segue o tema do sistema |
 
 ## 3. Telas
 
 São quatro telas, ligadas por um menu de navegação presente em todas: Início, Contas, Investimentos e Ajustes (no celular, o menu fica fixo embaixo, com 4 abas do mesmo tamanho). Toda tela tem o botão 👁 ao lado do título e o botão "+" flutuante, que é por onde se cadastra tudo (gasto, conta ou investimento). Editar e excluir ficam na própria lista (✏️ e 🗑️): editar abre a mesma gaveta do "+", e excluir é na hora, com "Desfazer" no aviso.
+
+No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nascimento e salário base (opcional), com a opção "Restaurar backup" para quem já usava o app em outro celular; (2) "Crie uma senha": PIN de 4 a 6 números, com "Agora não"; (3) se o celular tiver, "Usar digital ou rosto?". Quem já usa o app só vê o cadastro se faltar nome, sexo ou data de nascimento, já preenchido com o que existe (e sem a etapa da senha se o bloqueio já estiver ligado).
 
 ### 3.1 Início (resumo)
 
@@ -288,7 +291,7 @@ Projeto separado, sem login nem servidor: https://github.com/KaioFernando1993/ca
 
 **Fase 8 — Melhorias do app de celular (ideias)**
 
-Faltam 8.5, 8.7 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
+Faltam 8.5, 8.7 e 8.14. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 saíram do escopo em 10/12/2026.
 
 *Uso no dia a dia*
 
@@ -312,6 +315,7 @@ Faltam 8.5, 8.7 e 8.14. A numeração foi mantida: 8.6, 8.9, 8.12, 8.13 e 8.16 s
 
 - [ ] 8.14 Início com mini-gráfico de quanto já pagou e quanto falta no mês, e o progresso das metas
 - [x] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento (cores por situação; tocar no dia mostra as contas; dá para minimizar)
+- [x] 8.17 Cadastro no primeiro acesso: nome, sexo, data de nascimento, salário base (opcional) e senha (PIN, opcional, com digital/rosto); "Restaurar backup" no primeiro passo; quem já usa só vê se faltar algo
 
 ## 9. Decisões tomadas
 
