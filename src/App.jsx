@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Menu from './components/Menu.jsx'
 import BotaoAdicionar from './components/BotaoAdicionar.jsx'
@@ -16,15 +16,38 @@ import { TemaContext, useTemaDoApp } from './utils/tema.js'
 import { TEMPO_FORA, bloqueioAtivo } from './utils/bloqueio.js'
 
 // Bloqueio (8.10): bloqueia ao abrir o app e ao voltar depois de mais de 1 minuto fora.
+// Atualizar a tela (puxar para baixo) recarrega a página: para não pedir o PIN de novo,
+// guarda no sessionStorage quando saiu desbloqueado. O sessionStorage some ao fechar o app.
+const CHAVE_SESSAO = 'financas-pessoais:sessao'
+
+function comecaBloqueado() {
+  if (!bloqueioAtivo()) return false
+  try {
+    const saiuEm = Number(sessionStorage.getItem(CHAVE_SESSAO))
+    sessionStorage.removeItem(CHAVE_SESSAO)
+    return !(saiuEm && Date.now() - saiuEm < TEMPO_FORA)
+  } catch {
+    return true // sem sessionStorage: bloqueia, como antes
+  }
+}
+
 function useBloqueio() {
-  const [bloqueado, setBloqueado] = useState(bloqueioAtivo)
+  const [bloqueado, setBloqueado] = useState(comecaBloqueado)
+  const bloqueadoRef = useRef(bloqueado)
+  bloqueadoRef.current = bloqueado
 
   useEffect(() => {
     let saiuEm = null
+    function guardarSessao() {
+      try {
+        if (bloqueioAtivo() && !bloqueadoRef.current) sessionStorage.setItem(CHAVE_SESSAO, String(Date.now()))
+      } catch { /* sem sessionStorage: na próxima abertura pede o PIN */ }
+    }
     function aoMudar() {
       if (!bloqueioAtivo()) return
       if (document.visibilityState === 'hidden') {
         saiuEm = Date.now()
+        guardarSessao()
         // Esconde o conteúdo, para não aparecer na lista de apps abertos.
         document.documentElement.classList.add('app-escondido')
       } else {
@@ -34,7 +57,11 @@ function useBloqueio() {
       }
     }
     document.addEventListener('visibilitychange', aoMudar)
-    return () => document.removeEventListener('visibilitychange', aoMudar)
+    window.addEventListener('pagehide', guardarSessao)
+    return () => {
+      document.removeEventListener('visibilitychange', aoMudar)
+      window.removeEventListener('pagehide', guardarSessao)
+    }
   }, [])
 
   return { bloqueado, desbloquear: () => setBloqueado(false) }

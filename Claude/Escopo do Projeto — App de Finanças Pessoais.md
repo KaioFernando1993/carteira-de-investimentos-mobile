@@ -35,7 +35,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
 | RF21 | Cadastro no primeiro acesso | Nome, sexo, data de nascimento e salário base (opcional), depois a senha (PIN, opcional) e a digital/rosto; aparece de novo só se faltar nome, sexo ou nascimento |
-| RF20 | Bloqueio do app | PIN de 4 a 6 números e, se o celular tiver, digital ou rosto; pede ao abrir e ao voltar depois de mais de 1 minuto fora |
+| RF20 | Bloqueio do app | PIN de 4 a 6 números e, se o celular tiver, digital ou rosto; pede ao abrir e ao voltar depois de mais de 1 minuto fora; atualizar a tela (puxar para baixo) não pede de novo |
 | RF19 | Modo claro e escuro | Em Ajustes → Aparência (Claro, Escuro ou Automático); a escolha fica salva e, no automático, segue o tema do sistema |
 
 ## 3. Telas
@@ -310,7 +310,7 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 
 *Segurança e dados*
 
-- [x] 8.10 Bloqueio ao abrir o app, com PIN e digital ou rosto (WebAuthn do celular): pede ao abrir e ao voltar depois de mais de 1 minuto fora; o conteúdo some na lista de apps abertos; depois de 5 erros, espera de 30 s (dobrando); "Esqueci o PIN" apaga os dados do aparelho, com confirmação dupla. Sem servidor, protege contra curiosos, mas os dados não são criptografados
+- [x] 8.10 Bloqueio ao abrir o app, com PIN e digital ou rosto (WebAuthn do celular): pede ao abrir e ao voltar depois de mais de 1 minuto fora (atualizar a tela não conta como abrir); o conteúdo some na lista de apps abertos; depois de 5 erros, espera de 30 s (dobrando); "Esqueci o PIN" apaga os dados do aparelho, com confirmação dupla. Sem servidor, protege contra curiosos, mas os dados não são criptografados
 - [x] 8.11 Botão 👁 ao lado do título de todas as telas para esconder os valores (R$ •••••) no app todo, lembrado entre aberturas
 
 *Visual e informação*

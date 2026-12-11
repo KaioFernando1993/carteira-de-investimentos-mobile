@@ -82,6 +82,10 @@ Chaves no localStorage:
 - `financas-pessoais:vibracao` (vibração ligada ou não; ligada por padrão)
 - `financas-pessoais:bloqueio` (resumo do PIN, chave da digital/rosto e erros; fica fora do backup)
 
+No sessionStorage, `financas-pessoais:sessao` guarda a hora em que o app saiu desbloqueado. Assim, atualizar a tela
+(puxar para baixo) não pede o PIN de novo. O sessionStorage some ao fechar o app. Nos testes que recarregam a página
+para imitar "abrir o app", apague essa chave com `addInitScript`.
+
 No Cache Storage, `financas-avisos/estado-avisos.json` guarda as contas não pagas e os avisos já mostrados,
 para o service worker ler (ele não acessa o localStorage).
 
