@@ -81,7 +81,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Seletor de mês (anterior / próximo / hoje)
 - Calendário do mês: dias com conta marcados (azul a vencer, vermelho atrasada, verde paga); tocar no dia mostra as contas dele, com a caixa de paga; botão para minimizar (mostra só o resumo do mês: a vencer, atrasadas e pagas), e a escolha fica guardada
 - Lista de todas as contas daquele mês, com caixa para marcar como paga, status (vence, atrasada, paga) e botões ✏️ e 🗑️
-- Contas variáveis: campo "Valor deste mês" na própria linha (começa com o valor previsto)
+- Contas variáveis: a linha mostra o valor do mês (o informado, ou o previsto). O valor do mês é informado no cartão "Próxima conta" do Início; o ✏️ muda o valor previsto de todos os meses
 - Contas parceladas que já terminaram aparecem no fim da lista, em cinza, com a etiqueta "Encerrada em MM/AAAA", sem caixa de paga e fora da soma do mês
 - Salário do mês, total de contas, gastos do dia a dia, aportes e saldo; tocar no salário abre a gaveta das horas do mês (esperadas e trabalhadas, prévia do salário, salvar ou apagar)
 - Gastos do dia a dia do mês: total por categoria (com barras) e a lista, com botão de excluir (e desfazer)

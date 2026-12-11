@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import TituloPagina from '../components/TituloPagina.jsx'
-import CampoReais from '../components/CampoReais.jsx'
 import Calendario from '../components/Calendario.jsx'
 import Card, { CardValor } from '../components/Card.jsx'
 import GavetaHoras from '../components/GavetaHoras.jsx'
@@ -121,16 +120,6 @@ export default function Contas() {
                   </label>
                   <span className="conta-valor">{formatarReais(c.valor)}</span>
                   <BotoesItem nome={c.conta.nome} onEditar={() => edicao.editarConta(c.conta)} onExcluir={() => edicao.excluirConta(c.conta)} />
-                  {c.conta.variavel && (
-                    <label className="valor-real">
-                      <span>Valor deste mês (previsto {formatarReais(c.conta.valor)})</span>
-                      <CampoReais
-                        placeholder={String(c.conta.valor)}
-                        value={c.valorReal}
-                        onChange={(v) => atualizarContaMes(c.conta.id, mes, { valorReal: v })}
-                      />
-                    </label>
-                  )}
                 </li>
               )
             })}
