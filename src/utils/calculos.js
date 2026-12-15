@@ -152,6 +152,26 @@ export function categoriaGasto(id) {
   return CATEGORIAS_GASTO.find((c) => c.id === id) || CATEGORIAS_GASTO[CATEGORIAS_GASTO.length - 1]
 }
 
+// ---------- Entradas extras (renda fora do salário) ----------
+
+export const CATEGORIAS_ENTRADA = [
+  { id: 'freela', nome: 'Freela', icone: '💻' },
+  { id: 'decimo', nome: '13º salário', icone: '🎁' },
+  { id: 'venda', nome: 'Venda', icone: '🏷️' },
+  { id: 'outros', nome: 'Outros', icone: '💰' },
+]
+
+export function categoriaEntrada(id) {
+  return CATEGORIAS_ENTRADA.find((c) => c.id === id) || CATEGORIAS_ENTRADA[CATEGORIAS_ENTRADA.length - 1]
+}
+
+// Entradas de um mês, da mais recente para a mais antiga.
+export function entradasDoMes(dados, mes) {
+  return (dados.entradas || [])
+    .filter((e) => e.data.slice(0, 7) === mes)
+    .sort((a, b) => b.data.localeCompare(a.data) || b.id.localeCompare(a.id))
+}
+
 // 'AAAA-MM-DD' de uma data, no fuso do aparelho.
 export function diaDe(data = new Date()) {
   return `${mesDe(data)}-${String(data.getDate()).padStart(2, '0')}`
@@ -225,7 +245,9 @@ export function sobraDoCiclo(dados, hoje = new Date()) {
   const ate = diaDe(ciclo.fim)
   const gastos = dados.gastos.filter((g) => g.data >= de && g.data <= ate)
   const totalGastos = gastos.reduce((s, g) => s + Number(g.valor), 0)
-  const saldo = salario.valor - totalContas - aportes - totalGastos
+  const entradas = (dados.entradas || []).filter((e) => e.data >= de && e.data <= ate)
+  const totalEntradas = entradas.reduce((s, e) => s + Number(e.valor), 0)
+  const saldo = salario.valor + totalEntradas - totalContas - aportes - totalGastos
   const inicioDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
   const diasRestantes = Math.round((ciclo.fim - inicioDeHoje) / 86400000) + 1 // contando hoje
   return {
@@ -235,6 +257,7 @@ export function sobraDoCiclo(dados, hoje = new Date()) {
     totalContas,
     aportes,
     totalGastos,
+    totalEntradas,
     saldo,
     gastos,
     diasRestantes,
@@ -284,7 +307,7 @@ export function totalAportes(dados, mes = null) {
   return lista.reduce((soma, i) => soma + Number(i.aporteMensal || 0), 0)
 }
 
-// Saldo do mês = Salário do mês − Contas do mês − Aportes do mês − Gastos do mês
+// Saldo do mês = Salário do mês + Entradas extras − Contas do mês − Aportes do mês − Gastos do mês
 export function resumoDoMes(dados, mes) {
   const salario = salarioDoMes(dados, mes)
   const contas = contasDoMes(dados, mes)
@@ -292,15 +315,19 @@ export function resumoDoMes(dados, mes) {
   const aportes = totalAportes(dados)
   const gastos = gastosDoMes(dados, mes)
   const totalGastos = gastos.reduce((soma, g) => soma + Number(g.valor), 0)
+  const entradas = entradasDoMes(dados, mes)
+  const totalEntradas = entradas.reduce((soma, e) => soma + Number(e.valor), 0)
   return {
     salario: salario.valor,
     salarioInformado: salario.informado,
     totalContas,
     aportes,
     totalGastos,
-    saldo: salario.valor - totalContas - aportes - totalGastos,
+    totalEntradas,
+    saldo: salario.valor + totalEntradas - totalContas - aportes - totalGastos,
     contas,
     gastos,
+    entradas,
   }
 }
 

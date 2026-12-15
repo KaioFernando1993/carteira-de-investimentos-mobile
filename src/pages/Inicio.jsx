@@ -66,6 +66,7 @@ export default function Inicio() {
           onClick={() => setHorasAberta(true)}
           dica={resumo.salarioInformado ? 'Editar horas' : 'Informar horas'}
         />
+        {resumo.totalEntradas > 0 && <CardValor rotulo="Entradas extras" valor={formatarReais(resumo.totalEntradas)} tom="positivo" />}
         <CardValor rotulo="Contas" valor={formatarReais(resumo.totalContas)} />
         <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
@@ -182,7 +183,8 @@ function Sobra({ resumo, onInformarHoras }) {
         </p>
       )}
       <p className="sobra-conta">
-        Salário {formatarReais(resumo.salario)} − contas {formatarReais(resumo.totalContas)} − aportes {formatarReais(resumo.aportes)} − gastos{' '}
+        Salário {formatarReais(resumo.salario)}
+        {resumo.totalEntradas > 0 && ` + entradas ${formatarReais(resumo.totalEntradas)}`} − contas {formatarReais(resumo.totalContas)} − aportes {formatarReais(resumo.aportes)} − gastos{' '}
         {formatarReais(resumo.totalGastos)}
       </p>
       {resumo.temDia ? (

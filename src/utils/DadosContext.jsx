@@ -77,6 +77,19 @@ export function DadosProvider({ children }) {
       setDados((d) => ({ ...d, gastos: [...d.gastos, { ...gasto, id: gerarId('g') }] }))
     },
 
+    adicionarEntrada(entrada) {
+      setDados((d) => ({ ...d, entradas: [...d.entradas, { ...entrada, id: gerarId('e') }] }))
+    },
+
+    excluirEntrada(id) {
+      setDados((d) => ({ ...d, entradas: d.entradas.filter((e) => e.id !== id) }))
+    },
+
+    // Desfazer a exclusão: devolve a entrada como era (com o mesmo id).
+    restaurarEntrada(entrada) {
+      setDados((d) => (d.entradas.some((e) => e.id === entrada.id) ? d : { ...d, entradas: [...d.entradas, entrada] }))
+    },
+
     excluirGasto(id) {
       setDados((d) => ({ ...d, gastos: d.gastos.filter((g) => g.id !== id) }))
     },

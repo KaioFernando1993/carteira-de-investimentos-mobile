@@ -34,6 +34,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF24 | Entradas extras | Renda fora do salário (freela, 13º salário, venda, outros), com valor, descrição e data (pode ser futura); soma no saldo do mês e no "Quanto sobra" |
 | RF23 | Marcar aporte como feito | Cada investimento com aporte tem o dia do aporte; o próximo aporte (ou o atrasado do mês) aparece no Início, no cartão da próxima conta, com o botão "Aportei" e desfazer |
 | RF22 | Dia do pagamento | Dia em que o salário cai (opcional) e se ele paga as horas do mês anterior ou do próprio mês; o "Quanto sobra" vai até o próximo pagamento |
 | RF21 | Cadastro no primeiro acesso | Nome, sexo, data de nascimento, salário base e dia do pagamento (opcionais), depois a senha (PIN, opcional) e a digital/rosto; aparece de novo só se faltar nome, sexo ou nascimento |
@@ -56,14 +57,15 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Card "Contas do mês": quanto já pagou de quanto, numa barra dividida em pagas (verde), a vencer (azul) e atrasadas (vermelho), nessa ordem para o verde e o vermelho não ficarem lado a lado; legenda com símbolo, quantidade e valor; "Falta pagar" e quantas contas foram pagas
 - Card "Metas": cada investimento com meta, com barra de progresso, % e "R$ X de R$ Y" (e o prazo); some se não houver metas
 - Card "Quanto sobra": com o dia do pagamento, vai até a véspera do próximo pagamento ("Quanto sobra até 14/01"); sem ele, até o fim do mês. Mostra o saldo, quanto dá para gastar por dia, a conta (salário − contas − aportes − gastos), o período e os gastos de hoje; se faltarem as horas do mês do salário, avisa com o atalho "Informar horas"
-- Resumo do mês: salário calculado, total de contas, gastos do dia a dia e aportes
+- Resumo do mês: salário calculado, entradas extras (só quando há), total de contas, gastos do dia a dia e aportes
 - Tocar no card "Salário do mês" abre a gaveta das horas do mês
 - Aviso quando as horas do mês ainda não foram informadas, com o atalho "Informar horas"
 
 ### 3.2 Botão "+" (cadastro)
 
-- Formulário de lançamento numa gaveta que sobe de baixo, em qualquer tela, já no tipo gasto: gasto, conta fixa, parcelada ou investimento
+- Formulário de lançamento numa gaveta que sobe de baixo, em qualquer tela, já no tipo gasto: gasto, entrada, conta fixa, parcelada ou investimento
   - Gasto: valor, categoria, descrição (opcional) e data (hoje, por padrão)
+  - Entrada: valor, tipo (Freela, 13º salário, Venda ou Outros), descrição (opcional) e data (hoje, por padrão; pode ser futura)
   - Opção "conta variável" nas contas fixas
   - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal e dia do aporte (aparece com aporte; num investimento novo já vem com o dia do pagamento), prévia do rendimento atual
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
@@ -86,9 +88,10 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Lista de todas as contas daquele mês, com caixa para marcar como paga, status (vence, atrasada, paga) e botões ✏️ e 🗑️
 - Contas variáveis: a linha mostra o valor do mês (o informado, ou o previsto). O valor do mês é informado no cartão "Próxima conta" do Início; o ✏️ muda o valor previsto de todos os meses
 - Contas parceladas que já terminaram aparecem no fim da lista, em cinza, com a etiqueta "Encerrada em MM/AAAA", sem caixa de paga e fora da soma do mês
-- Salário do mês, total de contas, gastos do dia a dia, aportes e saldo; tocar no salário abre a gaveta das horas do mês (esperadas e trabalhadas, prévia do salário, salvar ou apagar)
+- Salário do mês, entradas extras (só quando há), total de contas, gastos do dia a dia, aportes e saldo; tocar no salário abre a gaveta das horas do mês (esperadas e trabalhadas, prévia do salário, salvar ou apagar)
 - Gastos do dia a dia do mês: total por categoria (com barras) e a lista, com botão de excluir (e desfazer)
-- Gráfico dos últimos 6 meses: salário × contas, gastos e aportes
+- Entradas extras do mês (só quando há): total e a lista, com botão de excluir (e desfazer)
+- Gráfico dos últimos 6 meses: renda (salário + entradas extras) × contas, gastos e aportes
 
 ### 3.5 Ajustes
 
@@ -111,13 +114,13 @@ O salário do mês é o valor da hora vezes as horas realmente trabalhadas.
 Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$ 20 por hora × 200 = R$ 4.000.
 
 ```latex
-\text{Saldo do mês} = \text{Salário do mês} - \text{Contas do mês} - \text{Aportes do mês} - \text{Gastos do mês}
+\text{Saldo do mês} = \text{Salário do mês} + \text{Entradas extras} - \text{Contas do mês} - \text{Aportes do mês} - \text{Gastos do mês}
 ```
 
 O "Quanto sobra" do Início usa o **ciclo do pagamento**: do dia do pagamento até a véspera do próximo. Sem dia de pagamento informado, o ciclo é o mês do calendário (e a conta fica igual ao saldo do mês).
 
 ```latex
-\text{Sobra do ciclo} = \text{Salário recebido} - \text{Contas que vencem no ciclo} - \text{Aportes} - \text{Gastos do ciclo}
+\text{Sobra do ciclo} = \text{Salário recebido} + \text{Entradas do ciclo} - \text{Contas que vencem no ciclo} - \text{Aportes} - \text{Gastos do ciclo}
 ```
 
 ```latex
@@ -138,6 +141,7 @@ Exemplo: recebe dia 15 (horas do mês anterior), hoje é 20/12 → ciclo de 15/1
 - **Conta parcelada:** entra a partir do mês do cadastro, só nos meses em que ainda há parcela; parcelas restantes = total − pagas. Na edição, "parcelas pagas até hoje" é convertido para manter os meses anteriores iguais.
 - **Conta paga:** cada conta pode ser marcada como paga em cada mês; a marcação não muda o saldo, só o status.
 - **Gasto do dia a dia:** compra avulsa (mercado, gasolina...) com categoria; entra só no mês da data dele e sai do saldo na hora.
+- **Entrada extra:** renda fora do salário (freela, 13º, venda...); entra no mês da data dela (e no ciclo do pagamento em que a data cai) e soma no saldo. Pode ter data futura, para planejar uma entrada que ainda vai cair.
 - **Valores escondidos:** com o 👁 ligado, todo valor em reais vira "R$ •••••" (também nos gráficos); os campos dos formulários continuam mostrando o número para poder editar.
 - **Avisos de vencimento:** sem servidor não existe push. O app guarda as contas não pagas (mês atual e próximo) no Cache Storage e o service worker (`public/sw-avisos.js`) avisa só as que vencem no dia. Uma conta: "Aluguel vence hoje". Mais de uma: um aviso só, "Você tem 3 contas para pagar hoje", com os nomes. Cada conta é avisada uma vez; se surgir outra no mesmo dia, o aviso é refeito com todas. Conta paga não entra. Roda ao abrir o app e, no Android com o app instalado, pelo Periodic Background Sync. Com o 👁 ligado, o aviso não mostra o valor.
 - **Próxima conta:** primeiro a atrasada mais antiga (até 12 meses atrás); se não houver, a não paga de menor vencimento a partir de hoje; se não houver mais no mês, a primeira do mês seguinte. Dia 31 em mês curto vira o último dia do mês.
@@ -175,7 +179,7 @@ Exemplo: recebe dia 15 (horas do mês anterior), hoje é 20/12 → ciclo de 15/1
 
 ## 5. Modelo de dados
 
-Oito estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central, o tema escolhido e a opção de esconder os valores (`financas-pessoais:ocultar-valores`) ficam em chaves separadas.
+Nove estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central, o tema escolhido e a opção de esconder os valores (`financas-pessoais:ocultar-valores`) ficam em chaves separadas.
 
 | Estrutura | Campos |
 | --- | --- |
@@ -187,8 +191,9 @@ Oito estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. 
 | Investimento | id, nome, local (banco ou corretora), tipo, indexador, taxa, valorAtual, mesReferencia, aporteMensal, diaAporte (1 a 31 ou nulo), paraAposentadoria (sim ou não), meta ({ valor, data } ou nulo) |
 | Aposentadoria | dataNascimento, sexo, contribuidoAnos, contribuidoMeses, mesReferencia |
 | Gasto | id, data (AAAA-MM-DD), valor, categoria (mercado, alimentacao, transporte, casa, saude, lazer, compras ou outros), descricao |
+| Entrada | id, data (AAAA-MM-DD), valor, categoria (freela, decimo, venda ou outros), descricao |
 
-Dados salvos antes dos gastos (8.4) não têm a lista `gastos`, e os de antes da 9.2 não têm `aportesMes`: a migração em `normalizar()` cria as listas vazias. Sem `diaPagamento`, o app usa o mês do calendário.
+Dados salvos antes dos gastos (8.4) não têm a lista `gastos`, os de antes da 9.2 não têm `aportesMes` e os de antes da 9.3 não têm `entradas`: a migração em `normalizar()` cria as listas vazias. Sem `diaPagamento`, o app usa o mês do calendário.
 
 Exemplo de um investimento com meta:
 
@@ -337,6 +342,7 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 
 - [x] 9.1 Dia do pagamento (em Ajustes e no cadastro), com a escolha de qual mês de horas ele paga; o "Quanto sobra" do Início vai até a véspera do próximo pagamento
 - [x] 9.2 Dia do aporte em cada investimento e o próximo aporte no Início, no cartão da próxima conta, com o botão "Aportei" (atrasado em vermelho; só o mês atual conta como atrasado)
+- [x] 9.3 Entradas extras (freela, 13º, venda...) pelo +, somando no saldo do mês e no "Quanto sobra"; lista na tela Contas
 
 ## 9. Decisões tomadas
 

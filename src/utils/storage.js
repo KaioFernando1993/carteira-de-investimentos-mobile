@@ -12,6 +12,7 @@ export const DADOS_INICIAIS = {
   aportesMes: [], // { investimentoId, mes, feito } (aporte do mês marcado como feito)
   investimentos: [], // { id, nome, local, tipo, valorAtual, aporteMensal, paraAposentadoria }
   gastos: [], // { id, data: 'AAAA-MM-DD', valor, categoria, descricao } (gastos do dia a dia)
+  entradas: [], // { id, data: 'AAAA-MM-DD', valor, categoria, descricao } (renda fora do salário)
   // Data de nascimento, sexo ('M' ou 'F') e tempo já contribuído (anos e meses)
   // informado em "mesReferencia". O tempo que falta é calculado pelo app.
   aposentadoria: { dataNascimento: '', sexo: '', contribuidoAnos: 0, contribuidoMeses: 0, mesReferencia: '' },
@@ -43,6 +44,8 @@ export function normalizar(salvo) {
     // Dados de antes dos gastos do dia a dia (8.4) não têm essa lista: começa vazia.
     // Dados de antes da marcação dos aportes não têm essa lista: começa vazia.
     aportesMes: Array.isArray(salvo.aportesMes) ? salvo.aportesMes : [],
+    // Dados de antes das entradas extras não têm essa lista: começa vazia.
+    entradas: Array.isArray(salvo.entradas) ? salvo.entradas.filter((e) => e && typeof e.data === 'string') : [],
     gastos: Array.isArray(salvo.gastos) ? salvo.gastos.filter((g) => g && typeof g.data === 'string') : [],
     investimentos: (salvo.investimentos || []).map((i) => (i.mesReferencia ? i : { ...i, mesReferencia: mesAtual() })),
   }

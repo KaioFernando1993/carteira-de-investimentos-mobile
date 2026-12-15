@@ -9,6 +9,7 @@ import { BotoesItem, useEdicaoItens } from '../components/EdicaoItens.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import {
+  categoriaEntrada,
   categoriaGasto,
   contasEncerradas,
   dataDoDia,
@@ -45,13 +46,13 @@ export default function Contas() {
   const encerradas = contasEncerradas(dados, mes)
   const hoje = new Date(new Date().toDateString())
 
-  // Últimos 6 meses até o mês escolhido: salário × saídas.
+  // Últimos 6 meses até o mês escolhido: renda (salário + entradas extras) × saídas.
   const historico = Array.from({ length: 6 }, (_, i) => {
     const m = somarMeses(mes, i - 5)
     const r = resumoDoMes(dados, m)
     return {
       mes: `${nomeDoMes(m).slice(0, 3)}/${m.slice(2, 4)}`,
-      Salário: round2(r.salario),
+      Renda: round2(r.salario + r.totalEntradas),
       Contas: round2(r.totalContas),
       Gastos: round2(r.totalGastos),
       Aportes: round2(r.aportes),
@@ -78,6 +79,7 @@ export default function Contas() {
           onClick={() => setHorasAberta(true)}
           dica={resumo.salarioInformado ? 'Editar horas' : 'Informar horas'}
         />
+        {resumo.totalEntradas > 0 && <CardValor rotulo="Entradas extras" valor={formatarReais(resumo.totalEntradas)} tom="positivo" />}
         <CardValor rotulo="Total de contas" valor={formatarReais(resumo.totalContas)} />
         <CardValor rotulo="Gastos do dia a dia" valor={formatarReais(resumo.totalGastos)} />
         <CardValor rotulo="Aportes" valor={formatarReais(resumo.aportes)} />
@@ -143,8 +145,9 @@ export default function Contas() {
       {edicao.gaveta}
 
       <GastosDoMes mes={mes} gastos={resumo.gastos} total={resumo.totalGastos} />
+      {resumo.entradas.length > 0 && <EntradasDoMes mes={mes} entradas={resumo.entradas} total={resumo.totalEntradas} />}
 
-      <Card titulo="Salário × saídas (últimos 6 meses)">
+      <Card titulo="Renda × saídas (últimos 6 meses)">
         <div className="grafico">
           <ResponsiveContainer>
             <BarChart data={historico} barGap={2} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
@@ -153,7 +156,7 @@ export default function Contas() {
               <YAxis tickFormatter={formatarReaisCurto} width={72} axisLine={false} tickLine={false} />
               <Tooltip formatter={(v) => formatarReais(v)} cursor={{ fill: 'var(--grade)', opacity: 0.5 }} />
               <Legend iconType="circle" wrapperStyle={{ fontSize: 13 }} />
-              <Bar dataKey="Salário" fill="var(--serie-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="Renda" fill="var(--serie-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
               <Bar dataKey="Contas" stackId="saidas" fill="var(--serie-2)" stroke="var(--superficie)" strokeWidth={1} maxBarSize={28} />
               <Bar dataKey="Gastos" stackId="saidas" fill="var(--serie-4)" stroke="var(--superficie)" strokeWidth={1} maxBarSize={28} />
               <Bar dataKey="Aportes" stackId="saidas" fill="var(--serie-3)" radius={[4, 4, 0, 0]} maxBarSize={28} />
@@ -225,6 +228,48 @@ function GastosDoMes({ mes, gastos, total }) {
           </ul>
         </>
       )}
+    </Card>
+  )
+}
+
+// Entradas extras do mês (freela, 13º, venda...): a lista, com opção de excluir.
+function EntradasDoMes({ mes, entradas, total }) {
+  const { excluirEntrada, restaurarEntrada } = useDados()
+  const avisar = useAviso()
+
+  function excluir(entrada) {
+    excluirEntrada(entrada.id)
+    avisar('Entrada excluída', { rotulo: 'Desfazer', acao: () => restaurarEntrada(entrada) })
+  }
+
+  return (
+    <Card titulo={`Entradas extras de ${nomeDoMes(mes).toLowerCase()}`} className="secao">
+      <p className="gastos-total">
+        Total: <strong className="valor-positivo">+ {formatarReais(total)}</strong>
+      </p>
+      <ul className="lista-gastos">
+        {entradas.map((e) => {
+          const cat = categoriaEntrada(e.categoria)
+          return (
+            <li key={e.id}>
+              <span className="gasto-icone" aria-hidden="true">
+                {cat.icone}
+              </span>
+              <span className="gasto-info">
+                <strong>{e.descricao || cat.nome}</strong>
+                <span className="conta-det">
+                  {formatarData(dataDoDia(e.data))}
+                  {e.descricao && ` · ${cat.nome}`}
+                </span>
+              </span>
+              <span className="conta-valor valor-positivo">+ {formatarReais(e.valor)}</span>
+              <button className="gasto-excluir" onClick={() => excluir(e)} aria-label={`Excluir entrada ${e.descricao || cat.nome}`}>
+                ✕
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </Card>
   )
 }

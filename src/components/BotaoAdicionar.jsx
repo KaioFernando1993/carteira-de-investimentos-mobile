@@ -4,14 +4,14 @@ import Gaveta from './Gaveta.jsx'
 import Formulario from './Formulario.jsx'
 import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { categoriaGasto, formatarReais } from '../utils/calculos.js'
+import { categoriaEntrada, categoriaGasto, formatarReais } from '../utils/calculos.js'
 import { vibrar } from '../utils/vibrar.js'
 import './BotaoAdicionar.css'
 
 // Botão "+" flutuante, presente em todas as telas. Abre o formulário numa gaveta
 // que sobe de baixo, para lançar um gasto, uma conta ou um investimento sem trocar de tela.
 export default function BotaoAdicionar() {
-  const { adicionarConta, adicionarInvestimento, adicionarGasto } = useDados()
+  const { adicionarConta, adicionarInvestimento, adicionarGasto, adicionarEntrada } = useDados()
   const avisar = useAviso()
   const [aberto, setAberto] = useState(false)
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
@@ -28,7 +28,7 @@ export default function BotaoAdicionar() {
   const novo = parametros.get('novo')
   useEffect(() => {
     if (!novo) return
-    const tipos = { gasto: 'gasto', conta: 'fixa', investimento: 'investimento' }
+    const tipos = { gasto: 'gasto', entrada: 'entrada', conta: 'fixa', investimento: 'investimento' }
     if (tipos[novo]) abrir(tipos[novo])
     setParametros((p) => {
       p.delete('novo')
@@ -42,6 +42,13 @@ export default function BotaoAdicionar() {
     vibrar()
     const cat = categoriaGasto(gasto.categoria)
     avisar(`Gasto de ${formatarReais(gasto.valor)} em ${cat.nome} adicionado`)
+  }
+
+  function salvarEntrada(entrada) {
+    adicionarEntrada(entrada)
+    setAberto(false)
+    vibrar()
+    avisar(`Entrada de ${formatarReais(entrada.valor)} (${categoriaEntrada(entrada.categoria).nome}) adicionada`)
   }
 
   function salvarConta(conta) {
@@ -71,6 +78,7 @@ export default function BotaoAdicionar() {
           key={vez}
           tipoInicial={tipo}
           onSalvarGasto={salvarGasto}
+          onSalvarEntrada={salvarEntrada}
           onSalvarConta={salvarConta}
           onSalvarInvestimento={salvarInvestimento}
         />
