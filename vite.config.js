@@ -39,14 +39,25 @@ export default defineConfig({
           { name: 'Contas do mês', short_name: 'Contas', description: 'Ver e marcar as contas do mês', url: './#/contas', icons: [{ src: 'icons/atalho-calendario.png', sizes: '96x96', type: 'image/png' }] },
           { name: 'Informar horas', short_name: 'Horas', description: 'Informar as horas trabalhadas do mês', url: './#/contas?horas=1', icons: [{ src: 'icons/atalho-horas.png', sizes: '96x96', type: 'image/png' }] },
         ],
+        // Compartilhar PDF para o app (9.6): no Android, o app instalado aparece em "Compartilhar"
+        // só para arquivos PDF. O arquivo chega num POST para ./compartilhar, que o service worker
+        // recebe (public/sw-compartilhar.js); o botão + abre o gasto preenchido.
+        share_target: {
+          action: './compartilhar',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'comprovante', accept: ['application/pdf', '.pdf'] }] },
+        },
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
+        // mjs: o leitor de PDF (pdf.js) e o worker dele também ficam no aparelho, para funcionar offline.
+        globPatterns: ['**/*.{js,mjs,css,html,png,svg,ico,webmanifest}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // Avisos de vencimento (8.2): código próprio dentro do service worker.
-        importScripts: ['sw-avisos.js'],
+        // Compartilhar PDF (9.6): recebe o arquivo enviado pelo Android.
+        importScripts: ['sw-avisos.js', 'sw-compartilhar.js'],
         // Índices do Banco Central: tenta a internet; sem conexão, usa a última resposta.
         runtimeCaching: [
           {

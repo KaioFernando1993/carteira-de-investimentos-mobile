@@ -145,6 +145,7 @@ export async function apagarTudo() {
     .forEach((k) => localStorage.removeItem(k))
   try {
     await caches.delete('financas-avisos')
+    await caches.delete('financas-compartilhar')
   } catch {
     // sem Cache Storage: nada a apagar
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Gaveta from './Gaveta.jsx'
 import Formulario from './Formulario.jsx'
@@ -6,6 +6,7 @@ import { useAviso } from './Aviso.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { categoriaEntrada, categoriaGasto, formatarReais } from '../utils/calculos.js'
 import { vibrar } from '../utils/vibrar.js'
+import { lerComprovanteCompartilhado } from '../utils/compartilhar.js'
 import './BotaoAdicionar.css'
 
 // Botão "+" flutuante, presente em todas as telas. Abre o formulário numa gaveta
@@ -16,9 +17,12 @@ export default function BotaoAdicionar() {
   const [aberto, setAberto] = useState(false)
   const [vez, setVez] = useState(0) // muda a cada abertura para o formulário começar vazio
   const [tipo, setTipo] = useState('gasto')
+  // Gasto vindo de um "Compartilhar" (9.6): campos preenchidos e a mensagem do topo.
+  const [compartilhado, setCompartilhado] = useState(null)
   const [parametros, setParametros] = useSearchParams()
 
-  function abrir(novoTipo = 'gasto') {
+  function abrir(novoTipo = 'gasto', vindoDeCompartilhar = null) {
+    setCompartilhado(vindoDeCompartilhar)
     setTipo(novoTipo)
     setVez((v) => v + 1)
     setAberto(true)
@@ -35,6 +39,32 @@ export default function BotaoAdicionar() {
       return p
     }, { replace: true })
   }, [novo]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Aberto pelo "Compartilhar" do Android com um PDF (9.6): "#/?compartilhado=pdf".
+  // Lê o comprovante e abre o gasto já preenchido.
+  // Limpar o endereço muda "compartilhadoPdf" e roda o efeito de novo: "lendo" evita ler duas vezes
+  // e a leitura continua mesmo assim (ela não é cancelada).
+  const compartilhadoPdf = parametros.get('compartilhado')
+  const lendo = useRef(false)
+  useEffect(() => {
+    if (!compartilhadoPdf || lendo.current) return
+    lendo.current = true
+    setParametros((p) => {
+      p.delete('compartilhado')
+      return p
+    }, { replace: true })
+    lerComprovanteCompartilhado().then((achado) => {
+      lendo.current = false
+      const inicial = { valor: achado?.valor || '', nome: achado?.descricao || '' }
+      if (achado?.data) inicial.dataGasto = achado.data
+      const mensagem = !achado
+        ? 'Não consegui ler o texto desse PDF. Digite o valor e escolha a categoria.'
+        : achado.valor
+          ? 'Preenchido com o comprovante. Confira o valor e escolha a categoria.'
+          : 'Não achei o valor no comprovante. Digite o valor e escolha a categoria.'
+      abrir('gasto', { inicial, mensagem })
+    })
+  }, [compartilhadoPdf]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function salvarGasto(gasto) {
     adicionarGasto(gasto)
@@ -77,6 +107,8 @@ export default function BotaoAdicionar() {
         <Formulario
           key={vez}
           tipoInicial={tipo}
+          inicial={compartilhado?.inicial}
+          mensagem={compartilhado?.mensagem}
           onSalvarGasto={salvarGasto}
           onSalvarEntrada={salvarEntrada}
           onSalvarConta={salvarConta}

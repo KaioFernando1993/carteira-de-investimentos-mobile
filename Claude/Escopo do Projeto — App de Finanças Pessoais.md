@@ -34,6 +34,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF27 | Compartilhar PDF para o app | No Android, com o app instalado, compartilhar o PDF de um comprovante (Pix, transferência, compra) abre o gasto com o valor, a descrição (para quem) e a data preenchidos; o app lê o texto do PDF no próprio aparelho (pdf.js), também offline |
 | RF26 | Simulador "E se…?" | Aporte a mais por mês em um investimento com meta ou aposentadoria: quantos meses a meta adianta, quanto terá na data e quanto a mais na aposentadoria (aportes + juros); "Usar este aporte" grava o novo aporte, com desfazer |
 | RF25 | Resumo do mês que fechou | Do dia 1 ao 7, no topo do Início: quanto sobrou (ou faltou), onde mais gastou, comparação com o mês anterior e contas pagas; o ✕ esconde até o mês seguinte |
 | RF24 | Entradas extras | Renda fora do salário (freela, 13º salário, venda, outros), com valor, descrição e data (pode ser futura); soma no saldo do mês e no "Quanto sobra" |
@@ -72,6 +73,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
   - Opção "conta variável" nas contas fixas
   - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal e dia do aporte (aparece com aporte; num investimento novo já vem com o dia do pagamento), prévia do rendimento atual
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
+- Compartilhar PDF para o app (Android, app instalado): o app só aparece em "Compartilhar" para arquivos PDF. O PDF do comprovante abre esta gaveta no Gasto, com valor, descrição e data preenchidos e o aviso "Confira o valor e escolha a categoria" (ou "Não achei o valor…"; PDF escaneado, só com imagem: "Não consegui ler o texto desse PDF"). Texto e imagem não são aceitos
 - Campos em reais abrem o teclado numérico e formatam enquanto digita (1500 → R$ 15,00)
 
 ### 3.3 Investimentos
@@ -349,6 +351,7 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 - [x] 9.3 Entradas extras (freela, 13º, venda...) pelo +, somando no saldo do mês e no "Quanto sobra"; lista na tela Contas
 - [x] 9.4 Resumo do mês que fechou, no Início, do dia 1 ao 7
 - [x] 9.5 Simulador "E se…?" na tela Investimentos: aporte a mais e quanto as metas e a aposentadoria adiantam
+- [x] 9.6 Compartilhar PDF para o app (Android): o PDF do comprovante abre o gasto preenchido (share_target do manifesto + service worker + pdf.js)
 
 ## 9. Decisões tomadas
 

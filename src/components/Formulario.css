@@ -53,3 +53,6 @@
 .previa-rendimento strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; color: var(--positivo); }
 .previa-rendimento small { color: var(--texto-2); font-size: 0.78rem; flex-basis: 100%; }
 .formulario-meta { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed var(--borda); border-radius: 8px; }
+
+/* Mensagem no topo do formulário (ex.: gasto vindo de um comprovante compartilhado) */
+.formulario-mensagem { margin: 0; }

@@ -45,8 +45,9 @@ function parcelasPagasHoje(conta) {
 
 // Converte um item salvo para os campos do formulário.
 // "diaPadrao": dia do aporte sugerido num investimento novo (o dia do pagamento, se houver).
-function formDoItem(editando, tipoInicial, diaPadrao = '') {
-  if (!editando) return { ...VAZIO, tipo: tipoInicial, dataGasto: diaDe(), diaAporte: diaPadrao }
+// "inicial": campos já preenchidos num lançamento novo (ex.: gasto vindo de um comprovante compartilhado).
+function formDoItem(editando, tipoInicial, diaPadrao = '', inicial = null) {
+  if (!editando) return { ...VAZIO, tipo: tipoInicial, dataGasto: diaDe(), diaAporte: diaPadrao, ...inicial }
   const { tipo, item } = editando
   if (tipo === 'investimento') {
     return {
@@ -83,9 +84,9 @@ function formDoItem(editando, tipoInicial, diaPadrao = '') {
 // Para editar, passe "editando" = { tipo: 'conta' | 'investimento', item } e use uma "key"
 // diferente por item, para o formulário recomeçar com os dados dele.
 // "tipoInicial" escolhe qual tipo já vem marcado ('gasto', 'fixa', 'parcelada' ou 'investimento').
-export default function Formulario({ editando, onSalvarConta, onSalvarInvestimento, onSalvarGasto, onSalvarEntrada, onCancelar, tipoInicial = 'fixa' }) {
+export default function Formulario({ editando, onSalvarConta, onSalvarInvestimento, onSalvarGasto, onSalvarEntrada, onCancelar, tipoInicial = 'fixa', inicial = null, mensagem = null }) {
   const { dados } = useDados()
-  const [form, setForm] = useState(() => formDoItem(editando, tipoInicial, dados.usuario.diaPagamento ? String(dados.usuario.diaPagamento) : ''))
+  const [form, setForm] = useState(() => formDoItem(editando, tipoInicial, dados.usuario.diaPagamento ? String(dados.usuario.diaPagamento) : '', inicial))
   const [erro, setErro] = useState('')
 
   const { indices } = useIndices()
@@ -223,6 +224,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
 
   return (
     <form className="formulario" onSubmit={enviar}>
+      {mensagem && <p className="aviso formulario-mensagem">{mensagem}</p>}
       {tipos.length > 1 && (
         <div className="formulario-tipos" role="radiogroup" aria-label="Tipo de lançamento">
           {tipos.map(([valor, rotulo]) => (
