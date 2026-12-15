@@ -34,6 +34,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF25 | Resumo do mês que fechou | Do dia 1 ao 7, no topo do Início: quanto sobrou (ou faltou), onde mais gastou, comparação com o mês anterior e contas pagas; o ✕ esconde até o mês seguinte |
 | RF24 | Entradas extras | Renda fora do salário (freela, 13º salário, venda, outros), com valor, descrição e data (pode ser futura); soma no saldo do mês e no "Quanto sobra" |
 | RF23 | Marcar aporte como feito | Cada investimento com aporte tem o dia do aporte; o próximo aporte (ou o atrasado do mês) aparece no Início, no cartão da próxima conta, com o botão "Aportei" e desfazer |
 | RF22 | Dia do pagamento | Dia em que o salário cai (opcional) e se ele paga as horas do mês anterior ou do próprio mês; o "Quanto sobra" vai até o próximo pagamento |
@@ -51,6 +52,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 
 - Nome do usuário (saudação)
 - Botão 👁 ao lado da saudação (e do título das outras telas): esconde todos os valores do app (R$ •••••) e a escolha fica guardada
+- Card "Como foi <mês>" (do dia 1 ao 7, no topo): quanto sobrou ou faltou no mês que fechou, a categoria em que mais gastou (valor e % dos gastos do dia a dia), quanto sobrou a mais ou a menos e quanto gastou a mais ou a menos que no mês antes dele, e quantas contas foram pagas. Some se o mês não tiver nada lançado; avisa se faltarem as horas; o ✕ esconde até o mês seguinte
 - Card com a próxima conta a pagar: nome, valor e data; se houver uma atrasada, mostra a atrasada em destaque
   - Botão "Paguei", com aviso e opção de desfazer; na conta variável, campo para o valor real antes de pagar
   - Embaixo, no mesmo card, o próximo aporte: nome, valor e dia ("Aporte atrasado" em vermelho se o dia deste mês já passou), com o botão "Aportei" e desfazer. Só entram investimentos com dia do aporte
@@ -343,6 +345,7 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 - [x] 9.1 Dia do pagamento (em Ajustes e no cadastro), com a escolha de qual mês de horas ele paga; o "Quanto sobra" do Início vai até a véspera do próximo pagamento
 - [x] 9.2 Dia do aporte em cada investimento e o próximo aporte no Início, no cartão da próxima conta, com o botão "Aportei" (atrasado em vermelho; só o mês atual conta como atrasado)
 - [x] 9.3 Entradas extras (freela, 13º, venda...) pelo +, somando no saldo do mês e no "Quanto sobra"; lista na tela Contas
+- [x] 9.4 Resumo do mês que fechou, no Início, do dia 1 ao 7
 
 ## 9. Decisões tomadas
 

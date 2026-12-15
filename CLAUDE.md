@@ -51,7 +51,8 @@ src/
                TelaBloqueio (PIN/digital ao abrir; App desmonta o resto enquanto bloqueado),
                TelaCadastro (primeiro acesso: dados, PIN e digital; precisaCadastro() decide se aparece),
                CartaoBloqueio (Ajustes: ligar, digital/rosto, trocar PIN, desligar),
-               CamposPagamento (dia do pagamento + mês das horas; Ajustes e cadastro)
+               CamposPagamento (dia do pagamento + mês das horas; Ajustes e cadastro),
+               ResumoFechado (Início, dia 1 a 7: como foi o mês que fechou)
   pages/       Inicio, Contas, Investimentos, Ajustes (meus dados, aposentadoria, avisos, backup, aparência)
                A antiga tela Lançamentos saiu: cadastro pelo +, edição nas listas; #/lancamentos leva a #/ajustes.
   utils/
@@ -83,6 +84,7 @@ Chaves no localStorage:
 - `financas-pessoais:calendario-minimizado` (calendário da tela Contas minimizado)
 - `financas-pessoais:vibracao` (vibração ligada ou não; ligada por padrão)
 - `financas-pessoais:bloqueio` (resumo do PIN, chave da digital/rosto e erros; fica fora do backup)
+- `financas-pessoais:resumo-fechado` (mês AAAA-MM cujo resumo "Como foi" o usuário fechou no ✕)
 
 No sessionStorage, `financas-pessoais:sessao` guarda a hora em que o app saiu desbloqueado. Assim, atualizar a tela
 (puxar para baixo) não pede o PIN de novo. O sessionStorage some ao fechar o app. Nos testes que recarregam a página

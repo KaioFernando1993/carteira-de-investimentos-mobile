@@ -331,6 +331,40 @@ export function resumoDoMes(dados, mes) {
   }
 }
 
+// ---------- Resumo do mês que fechou ----------
+
+export const DIAS_RESUMO_FECHADO = 7 // o cartão aparece do dia 1 ao dia 7
+
+// Resumo do mês anterior ao de hoje: quanto sobrou, onde mais gastou e a comparação com o mês
+// antes dele. null se não estiver nos primeiros dias do mês ou se o mês não tiver nada lançado.
+export function resumoMesFechado(dados, hoje = new Date()) {
+  if (hoje.getDate() > DIAS_RESUMO_FECHADO) return null
+  const mes = somarMeses(mesDe(hoje), -1)
+  const r = resumoDoMes(dados, mes)
+  if (!r.salarioInformado && r.contas.length === 0 && r.gastos.length === 0 && r.entradas.length === 0) return null
+  const antes = resumoDoMes(dados, somarMeses(mes, -1))
+  const porCategoria = gastosPorCategoria(r.gastos)
+  const maior = porCategoria[0] || null
+  const temAntes = antes.salarioInformado || antes.contas.length > 0 || antes.gastos.length > 0 || antes.entradas.length > 0
+  return {
+    mes,
+    mesAnterior: somarMeses(mes, -1),
+    saldo: r.saldo,
+    salarioInformado: r.salarioInformado,
+    totalGastos: r.totalGastos,
+    maiorCategoria: maior ? { ...maior, parte: r.totalGastos > 0 ? maior.total / r.totalGastos : 0 } : null,
+    contasPagas: r.contas.filter((c) => c.pago).length,
+    totalContas: r.contas.length,
+    // Comparação: diferença do saldo (R$) e dos gastos (%) em relação ao mês antes dele.
+    comparacao: temAntes
+      ? {
+          saldo: r.saldo - antes.saldo,
+          gastos: antes.totalGastos > 0 ? (r.totalGastos - antes.totalGastos) / antes.totalGastos : null,
+        }
+      : null,
+  }
+}
+
 // Próxima conta: se houver atrasada (não paga, vencida), mostra a mais antiga.
 // Senão, a não paga de vencimento mais próximo a partir de hoje; se não houver
 // mais no mês, a primeira do mês seguinte.

@@ -5,6 +5,7 @@ import Card, { CardValor } from '../components/Card.jsx'
 import { useAviso } from '../components/Aviso.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import GavetaHoras from '../components/GavetaHoras.jsx'
+import ResumoFechado from '../components/ResumoFechado.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import {
   formatarData,
@@ -38,6 +39,8 @@ export default function Inicio() {
       <p className="subtitulo">
         {nome ? `Seu resumo de ${nomeDoMes(mes).toLowerCase()}.` : <>Comece cadastrando seu nome e salário em <Link to="/ajustes">Ajustes</Link>.</>}
       </p>
+
+      <ResumoFechado dados={dados} onInformarHoras={setHorasDe} />
 
       <Card titulo={proxima?.atrasada ? 'Conta atrasada' : 'Próxima conta a pagar'} destaque={proxima?.atrasada ? 'alerta' : undefined} className="secao">
         {proxima ? (
