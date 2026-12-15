@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import TituloPagina from '../components/TituloPagina.jsx'
 import CampoReais from '../components/CampoReais.jsx'
+import CamposPagamento, { diaPagamentoValido } from '../components/CamposPagamento.jsx'
 import Card from '../components/Card.jsx'
 import CartaoBloqueio from '../components/CartaoBloqueio.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
@@ -33,11 +34,16 @@ function DadosUsuario() {
   const { dados, salvarUsuario } = useDados()
   const [nome, setNome] = useState(dados.usuario.nome)
   const [salario, setSalario] = useState(dados.usuario.salarioBase || '')
+  const [diaPag, setDiaPag] = useState(dados.usuario.diaPagamento ? String(dados.usuario.diaPagamento) : '')
+  const [mesAnterior, setMesAnterior] = useState(dados.usuario.pagamentoMesAnterior !== false)
   const [salvo, setSalvo] = useState(false)
+  const [erro, setErro] = useState('')
 
   function enviar(e) {
     e.preventDefault()
-    salvarUsuario({ nome: nome.trim(), salarioBase: Math.round((Number(salario) || 0) * 100) / 100 })
+    if (diaPag && !diaPagamentoValido(diaPag)) return setErro('O dia do pagamento vai de 1 a 31.')
+    setErro('')
+    salvarUsuario({ nome: nome.trim(), salarioBase: Math.round((Number(salario) || 0) * 100) / 100, diaPagamento: diaPagamentoValido(diaPag), pagamentoMesAnterior: mesAnterior })
     setSalvo(true)
     vibrar()
     setTimeout(() => setSalvo(false), 2000)
@@ -54,7 +60,9 @@ function DadosUsuario() {
           Salário base (R$)
           <CampoReais value={salario} onChange={setSalario} />
         </label>
-        <p className="aviso">O salário de cada mês sai das horas trabalhadas: toque em "Salário do mês" na tela Contas.</p>
+        <CamposPagamento dia={diaPag} mesAnterior={mesAnterior} onDia={setDiaPag} onMesAnterior={setMesAnterior} />
+        <p className="aviso">O salário de cada mês sai das horas trabalhadas: toque em "Salário do mês" na tela Contas. Com o dia do pagamento, o "Quanto sobra" do Início vai até o próximo pagamento.</p>
+        {erro && <p className="formulario-erro" role="alert">{erro}</p>}
         <div className="form-acoes">
           <button className="botao" type="submit">Salvar</button>
           {salvo && <span className="salvo">Salvo ✓</span>}

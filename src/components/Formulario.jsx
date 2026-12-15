@@ -4,6 +4,7 @@ import ResumoMeta from './ResumoMeta.jsx'
 import CampoReais from './CampoReais.jsx'
 import { BANCOS, INDEXADORES, TIPOS, TIPOS_INVESTIMENTO, formatarPct, rendimentoAtual } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
+import { useDados } from '../utils/DadosContext.jsx'
 import './Formulario.css'
 
 const VAZIO = {
@@ -19,6 +20,7 @@ const VAZIO = {
   indexador: 'cdi',
   taxa: '',
   aporteMensal: '',
+  diaAporte: '',
   paraAposentadoria: false,
   temMeta: false,
   metaValor: '',
@@ -42,8 +44,9 @@ function parcelasPagasHoje(conta) {
 }
 
 // Converte um item salvo para os campos do formulário.
-function formDoItem(editando, tipoInicial) {
-  if (!editando) return { ...VAZIO, tipo: tipoInicial, dataGasto: diaDe() }
+// "diaPadrao": dia do aporte sugerido num investimento novo (o dia do pagamento, se houver).
+function formDoItem(editando, tipoInicial, diaPadrao = '') {
+  if (!editando) return { ...VAZIO, tipo: tipoInicial, dataGasto: diaDe(), diaAporte: diaPadrao }
   const { tipo, item } = editando
   if (tipo === 'investimento') {
     return {
@@ -56,6 +59,7 @@ function formDoItem(editando, tipoInicial) {
       indexador: item.indexador || TIPOS[item.tipo] || 'cdi',
       taxa: item.taxa === null || item.taxa === undefined ? '' : String(item.taxa),
       aporteMensal: String(item.aporteMensal || ''),
+      diaAporte: item.diaAporte ? String(item.diaAporte) : '',
       paraAposentadoria: Boolean(item.paraAposentadoria),
       temMeta: Boolean(item.meta),
       metaValor: item.meta?.valor ? String(item.meta.valor) : '',
@@ -80,7 +84,8 @@ function formDoItem(editando, tipoInicial) {
 // diferente por item, para o formulário recomeçar com os dados dele.
 // "tipoInicial" escolhe qual tipo já vem marcado ('gasto', 'fixa', 'parcelada' ou 'investimento').
 export default function Formulario({ editando, onSalvarConta, onSalvarInvestimento, onSalvarGasto, onCancelar, tipoInicial = 'fixa' }) {
-  const [form, setForm] = useState(() => formDoItem(editando, tipoInicial))
+  const { dados } = useDados()
+  const [form, setForm] = useState(() => formDoItem(editando, tipoInicial, dados.usuario.diaPagamento ? String(dados.usuario.diaPagamento) : ''))
   const [erro, setErro] = useState('')
 
   const { indices } = useIndices()
@@ -139,6 +144,10 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
     if (form.tipo === 'investimento') {
       const meta = metaDoForm(form)
       if (form.temMeta && !meta) return setErro('Informe o valor ou a data da meta.')
+      const temAporte = Number(form.aporteMensal) > 0
+      const diaAporte = Number(form.diaAporte)
+      if (temAporte && form.diaAporte !== '' && !(Number.isInteger(diaAporte) && diaAporte >= 1 && diaAporte <= 31))
+        return setErro('O dia do aporte deve ser entre 1 e 31.')
       onSalvarInvestimento(
         {
           nome,
@@ -148,6 +157,7 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
           taxa: configIndexador.campoTaxa && form.taxa !== '' ? Number(form.taxa) : null,
           valorAtual: round2(valor),
           aporteMensal: round2(Number(form.aporteMensal) || 0),
+          diaAporte: temAporte && form.diaAporte !== '' ? diaAporte : null,
           paraAposentadoria: form.paraAposentadoria,
           meta,
           // Mês em que o "valor atual" vale. Na edição, só muda se o valor mudar.
@@ -318,6 +328,18 @@ export default function Formulario({ editando, onSalvarConta, onSalvarInvestimen
               Aporte mensal (R$)
               <CampoReais value={form.aporteMensal} onChange={mudarValor('aporteMensal')} />
             </label>
+            {Number(form.aporteMensal) > 0 && (
+              <label className="campo">
+                Dia do aporte
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="Ex.: 15"
+                  value={form.diaAporte}
+                  onChange={(e) => setForm((f) => ({ ...f, diaAporte: e.target.value.replace(/\D/g, '').slice(0, 2) }))}
+                />
+              </label>
+            )}
           </>
         )}
       </div>

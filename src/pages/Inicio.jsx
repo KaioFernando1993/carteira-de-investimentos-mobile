@@ -6,17 +6,31 @@ import { useAviso } from '../components/Aviso.jsx'
 import CampoReais from '../components/CampoReais.jsx'
 import GavetaHoras from '../components/GavetaHoras.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
-import { formatarData, formatarReais, mesDe, nomeDoMes, proximaConta, situacaoMeta, sobraDoMes } from '../utils/calculos.js'
+import {
+  formatarData,
+  formatarReais,
+  mesDe,
+  nomeDoMes,
+  proximaConta,
+  proximoAporte,
+  resumoDoMes,
+  situacaoMeta,
+  sobraDoCiclo,
+} from '../utils/calculos.js'
 import { useIndices } from '../utils/taxas.js'
 import './Inicio.css'
 
 export default function Inicio() {
   const { dados } = useDados()
   const mes = mesDe()
-  const resumo = sobraDoMes(dados)
+  const resumo = resumoDoMes(dados, mes)
+  const sobra = sobraDoCiclo(dados)
   const proxima = proximaConta(dados)
+  const aporte = proximoAporte(dados)
   const nome = dados.usuario.nome.trim()
-  const [horasAberta, setHorasAberta] = useState(false)
+  // Mês das horas abertas na gaveta (null = fechada). O "Quanto sobra" pode pedir as do mês anterior.
+  const [horasDe, setHorasDe] = useState(null)
+  const setHorasAberta = (aberta) => setHorasDe(aberta ? mes : null)
 
   return (
     <div className="inicio">
@@ -32,6 +46,7 @@ export default function Inicio() {
         ) : (
           <p className="vazio">Nenhuma conta pendente. 🎉</p>
         )}
+        {aporte && <ProximoAporte aporte={aporte} />}
         {proxima && (
           <Link className="link-acao" to="/contas">
             Ver contas do mês →
@@ -40,7 +55,7 @@ export default function Inicio() {
       </Card>
 
       <ContasDoMes contas={resumo.contas} mes={mes} />
-      <Sobra resumo={resumo} mes={mes} />
+      <Sobra resumo={sobra} onInformarHoras={() => setHorasDe(sobra.mesSalario)} />
       <Metas />
 
       <h2>Resumo de {nomeDoMes(mes)}</h2>
@@ -63,7 +78,7 @@ export default function Inicio() {
           </button>
         </p>
       )}
-      <GavetaHoras aberto={horasAberta} onFechar={() => setHorasAberta(false)} mes={mes} />
+      <GavetaHoras aberto={horasDe !== null} onFechar={() => setHorasDe(null)} mes={horasDe || mes} />
     </div>
   )
 }
@@ -114,18 +129,77 @@ function ProximaConta({ proxima }) {
   )
 }
 
-// Quanto sobra no mês, já descontando contas, aportes e gastos, e quanto dá por dia.
-function Sobra({ resumo, mes }) {
-  const negativo = resumo.saldo < 0
+// Próximo aporte (ou o atrasado deste mês), no mesmo cartão da próxima conta, com o botão "Aportei".
+function ProximoAporte({ aporte }) {
+  const { marcarAporte } = useDados()
+  const avisar = useAviso()
+  const { inv, mes } = aporte
+
+  function aportar() {
+    marcarAporte(inv.id, mes, true)
+    avisar(`Aporte em ${inv.nome} marcado como feito`, { rotulo: 'Desfazer', acao: () => marcarAporte(inv.id, mes, false) })
+  }
+
   return (
-    <Card titulo={`Quanto sobra em ${nomeDoMes(mes).split(' ')[0].toLowerCase()}`} className="secao sobra">
+    <div className={`proximo-aporte ${aporte.atrasado ? 'atrasado' : ''}`}>
+      <span className="pa-rotulo">{aporte.atrasado ? 'Aporte atrasado' : 'Próximo aporte'}</span>
+      <div className="proxima-conta">
+        <div>
+          <strong className="pa-nome">{inv.nome}</strong>
+          <span className="proxima-data">
+            {aporte.atrasado ? 'Era para ' : 'Dia '}
+            {formatarData(aporte.data)}
+          </span>
+        </div>
+        <strong className="pa-valor">{formatarReais(aporte.valor)}</strong>
+      </div>
+      <div className="proxima-acoes">
+        <button className="botao botao-paguei" onClick={aportar}>
+          ✓ Aportei
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// Quanto sobra até o próximo pagamento (ou até o fim do mês, sem dia de pagamento), já descontando
+// contas, aportes e gastos, e quanto dá por dia.
+function Sobra({ resumo, onInformarHoras }) {
+  const negativo = resumo.saldo < 0
+  const titulo = resumo.temDia
+    ? `Quanto sobra até ${formatarData(resumo.fim).slice(0, 5)}`
+    : `Quanto sobra em ${nomeDoMes(mesDe(resumo.inicio)).split(' ')[0].toLowerCase()}`
+  const ultimoDia = resumo.temDia ? ' (último dia antes do pagamento).' : ' (último dia do mês).'
+  return (
+    <Card titulo={titulo} className="secao sobra">
       <strong className={`sobra-valor ${negativo ? 'valor-negativo' : 'valor-positivo'}`}>{formatarReais(resumo.saldo)}</strong>
       {negativo ? (
-        <p className="sobra-det">As saídas do mês já passaram do salário.</p>
+        <p className="sobra-det">As saídas já passaram do salário.</p>
       ) : (
         <p className="sobra-det">
-          Dá para gastar <strong>{formatarReais(resumo.porDia)} por dia</strong> até {formatarData(resumo.fimDoMes)}
-          {resumo.diasRestantes > 1 ? ` (${resumo.diasRestantes} dias, contando hoje).` : ' (último dia do mês).'}
+          Dá para gastar <strong>{formatarReais(resumo.porDia)} por dia</strong> até {formatarData(resumo.fim)}
+          {resumo.diasRestantes > 1 ? ` (${resumo.diasRestantes} dias, contando hoje).` : ultimoDia}
+        </p>
+      )}
+      <p className="sobra-conta">
+        Salário {formatarReais(resumo.salario)} − contas {formatarReais(resumo.totalContas)} − aportes {formatarReais(resumo.aportes)} − gastos{' '}
+        {formatarReais(resumo.totalGastos)}
+      </p>
+      {resumo.temDia ? (
+        <p className="sobra-det">
+          Do pagamento de {formatarData(resumo.inicio)} até o próximo, em {formatarData(resumo.proximoPagamento)}.
+        </p>
+      ) : (
+        <p className="sobra-det">
+          Recebe em outro dia? Informe o dia do pagamento em <Link to="/ajustes">Ajustes</Link>.
+        </p>
+      )}
+      {!resumo.salarioInformado && (
+        <p className="aviso">
+          As horas de {nomeDoMes(resumo.mesSalario).toLowerCase()} ainda não foram informadas, então o salário entra como R$ 0,00.{' '}
+          <button type="button" className="link-botao" onClick={onInformarHoras}>
+            Informar horas
+          </button>
         </p>
       )}
       <p className="sobra-det">

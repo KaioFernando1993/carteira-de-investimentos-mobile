@@ -3,10 +3,13 @@
 
 
 export const DADOS_INICIAIS = {
-  usuario: { nome: '', salarioBase: 0 },
+  // diaPagamento: dia do mês em que o salário cai (ou null). pagamentoMesAnterior: esse pagamento é das
+  // horas do mês anterior (true) ou do próprio mês (false).
+  usuario: { nome: '', salarioBase: 0, diaPagamento: null, pagamentoMesAnterior: true },
   horasMes: [], // { mes: 'AAAA-MM', horasEsperadas, horasTrabalhadas }
   contas: [], // { id, nome, valor, diaVencimento, tipo, variavel, totalParcelas, parcelasPagas, mesInicio }
   contasMes: [], // { contaId, mes, valorReal, pago }
+  aportesMes: [], // { investimentoId, mes, feito } (aporte do mês marcado como feito)
   investimentos: [], // { id, nome, local, tipo, valorAtual, aporteMensal, paraAposentadoria }
   gastos: [], // { id, data: 'AAAA-MM-DD', valor, categoria, descricao } (gastos do dia a dia)
   // Data de nascimento, sexo ('M' ou 'F') e tempo já contribuído (anos e meses)
@@ -38,6 +41,8 @@ export function normalizar(salvo) {
     aposentadoria: { ...DADOS_INICIAIS.aposentadoria, ...migrarAposentadoria(salvo.aposentadoria) },
     // Investimentos antigos sem mês de referência: passam a valer a partir de agora.
     // Dados de antes dos gastos do dia a dia (8.4) não têm essa lista: começa vazia.
+    // Dados de antes da marcação dos aportes não têm essa lista: começa vazia.
+    aportesMes: Array.isArray(salvo.aportesMes) ? salvo.aportesMes : [],
     gastos: Array.isArray(salvo.gastos) ? salvo.gastos.filter((g) => g && typeof g.data === 'string') : [],
     investimentos: (salvo.investimentos || []).map((i) => (i.mesReferencia ? i : { ...i, mesReferencia: mesAtual() })),
   }

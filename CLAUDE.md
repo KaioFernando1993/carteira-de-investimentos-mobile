@@ -15,7 +15,7 @@ Ele faz:
 - tem modo claro e escuro, e backup em arquivo `.json`.
 
 - **Escopo completo:** [Claude/Escopo do Projeto — App de Finanças Pessoais.md](Claude/Escopo%20do%20Projeto%20—%20App%20de%20Finanças%20Pessoais.md).
-  A **Fase 8** tem a lista de melhorias planejadas para o celular (8.1 a 8.17). Ao concluir uma, marque `[x]` no escopo.
+  A **Fase 8** (8.1 a 8.17) e a **Fase 9** têm as melhorias do celular. Ao concluir uma, marque `[x]` no escopo.
 - **Repositório:** https://github.com/KaioFernando1993/carteira-de-investimentos-mobile
 - **App publicado:** https://kaiofernando1993.github.io/carteira-de-investimentos-mobile/
 
@@ -50,11 +50,13 @@ src/
                Calendario (vencimentos do mês, na tela Contas),
                TelaBloqueio (PIN/digital ao abrir; App desmonta o resto enquanto bloqueado),
                TelaCadastro (primeiro acesso: dados, PIN e digital; precisaCadastro() decide se aparece),
-               CartaoBloqueio (Ajustes: ligar, digital/rosto, trocar PIN, desligar)
+               CartaoBloqueio (Ajustes: ligar, digital/rosto, trocar PIN, desligar),
+               CamposPagamento (dia do pagamento + mês das horas; Ajustes e cadastro)
   pages/       Inicio, Contas, Investimentos, Ajustes (meus dados, aposentadoria, avisos, backup, aparência)
                A antiga tela Lançamentos saiu: cadastro pelo +, edição nas listas; #/lancamentos leva a #/ajustes.
   utils/
-    calculos.js     salário, contas do mês, próxima conta, INSS, aposentadoria, evolução, metas
+    calculos.js     salário, contas do mês, ciclo do pagamento e quanto sobra, aportes do mês, próxima conta,
+                    INSS, aposentadoria, evolução, metas
     rendimento.js   bancos, tipos, indexadores, taxa atual, valor futuro
     taxas.js        Banco Central
     storage.js      leitura, gravação e migrações

@@ -52,3 +52,17 @@
 .mi-barra { height: 8px; border-radius: 4px; background: var(--fundo); overflow: hidden; }
 .mi-barra span { display: block; height: 100%; border-radius: 4px; background: var(--primaria); }
 .mi-det { display: block; margin-top: 4px; color: var(--texto-2); font-size: 0.85rem; }
+
+/* Quanto sobra: a conta resumida */
+.sobra-conta { margin: 6px 0 0; color: var(--texto-2); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+/* Próximo aporte, no cartão da próxima conta */
+.proximo-aporte { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--borda); }
+.pa-rotulo { display: block; margin-bottom: 6px; color: var(--texto-2); font-size: 0.85rem; font-weight: 600; }
+.proximo-aporte.atrasado .pa-rotulo, .proximo-aporte.atrasado .proxima-data { color: var(--negativo); }
+.pa-nome { display: block; font-size: 1.1rem; }
+.pa-valor { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+/* "Aportei" igual ao "Paguei": verde, e vermelho só quando o aporte está atrasado */
+.card-alerta .proximo-aporte:not(.atrasado) .botao.botao-paguei { background: var(--positivo); }
+.card-alerta .proximo-aporte:not(.atrasado) .proxima-data { color: var(--texto-2); font-weight: normal; }
+.proximo-aporte.atrasado .botao.botao-paguei { background: var(--negativo); }

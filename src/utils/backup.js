@@ -53,7 +53,7 @@ export async function lerBackup(arquivo) {
     throw new Error('Este arquivo não é um backup do app de finanças.')
   }
   const d = json.dados
-  for (const lista of ['horasMes', 'contas', 'contasMes', 'investimentos', 'gastos']) {
+  for (const lista of ['horasMes', 'contas', 'contasMes', 'aportesMes', 'investimentos', 'gastos']) {
     if (d[lista] !== undefined && !Array.isArray(d[lista])) throw new Error(`Backup corrompido (${lista}).`)
   }
   return { dados: normalizar(d), exportadoEm: json.exportadoEm ? new Date(json.exportadoEm) : null }

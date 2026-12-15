@@ -179,23 +179,109 @@ export function gastosPorCategoria(gastos) {
     .sort((a, b) => b.total - a.total)
 }
 
-// Quanto sobra no mês atual e quanto dá para gastar por dia até o fim dele.
-export function sobraDoMes(dados, hoje = new Date()) {
-  const resumo = resumoDoMes(dados, mesDe(hoje))
-  const ultimoDia = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate()
-  const diasRestantes = ultimoDia - hoje.getDate() + 1 // contando hoje
-  const gastosHoje = resumo.gastos.filter((g) => g.data === diaDe(hoje)).reduce((s, g) => s + Number(g.valor), 0)
+// ---------- Ciclo do pagamento ----------
+
+// Período entre um pagamento e o próximo. Ex.: recebe dia 15 e hoje é 20/12 → de 15/12 a 14/01.
+// Sem dia de pagamento informado, o ciclo é o mês do calendário (do dia 1 ao último dia).
+// mesInicio: mês em que o ciclo começa (os aportes são os desse mês).
+// mesSalario: mês das horas pagas nesse dia (o anterior, ou o próprio mês, conforme Ajustes).
+export function cicloDoPagamento(dados, hoje = new Date()) {
+  const dia = Number(dados.usuario.diaPagamento) || null
+  const inicioDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const mesAtual = mesDe(hoje)
+  if (!dia) {
+    return {
+      temDia: false,
+      inicio: new Date(hoje.getFullYear(), hoje.getMonth(), 1),
+      fim: new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0),
+      proximoPagamento: null,
+      mesInicio: mesAtual,
+      mesSalario: mesAtual,
+    }
+  }
+  const mesInicio = dataVencimento(mesAtual, dia) > inicioDeHoje ? somarMeses(mesAtual, -1) : mesAtual
+  const proximoPagamento = dataVencimento(somarMeses(mesInicio, 1), dia)
   return {
-    ...resumo,
-    diasRestantes,
-    porDia: resumo.saldo > 0 ? resumo.saldo / diasRestantes : 0,
-    gastosHoje,
-    fimDoMes: new Date(hoje.getFullYear(), hoje.getMonth(), ultimoDia),
+    temDia: true,
+    inicio: dataVencimento(mesInicio, dia),
+    fim: new Date(proximoPagamento.getFullYear(), proximoPagamento.getMonth(), proximoPagamento.getDate() - 1),
+    proximoPagamento,
+    mesInicio,
+    mesSalario: dados.usuario.pagamentoMesAnterior === false ? mesInicio : somarMeses(mesInicio, -1),
   }
 }
 
-export function totalAportes(dados) {
-  return dados.investimentos.reduce((soma, i) => soma + Number(i.aporteMensal || 0), 0)
+// Quanto sobra até o próximo pagamento (ou até o fim do mês, sem dia de pagamento) e quanto dá por dia.
+// Sobra = salário recebido no ciclo − contas que vencem no ciclo − aportes − gastos feitos no ciclo.
+export function sobraDoCiclo(dados, hoje = new Date()) {
+  const ciclo = cicloDoPagamento(dados, hoje)
+  const salario = salarioDoMes(dados, ciclo.mesSalario)
+  const contas = [ciclo.mesInicio, somarMeses(ciclo.mesInicio, 1)]
+    .flatMap((m) => contasDoMes(dados, m))
+    .filter((c) => c.vencimento >= ciclo.inicio && c.vencimento <= ciclo.fim)
+  const totalContas = contas.reduce((s, c) => s + c.valor, 0)
+  const aportes = totalAportes(dados, ciclo.mesInicio)
+  const de = diaDe(ciclo.inicio)
+  const ate = diaDe(ciclo.fim)
+  const gastos = dados.gastos.filter((g) => g.data >= de && g.data <= ate)
+  const totalGastos = gastos.reduce((s, g) => s + Number(g.valor), 0)
+  const saldo = salario.valor - totalContas - aportes - totalGastos
+  const inicioDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const diasRestantes = Math.round((ciclo.fim - inicioDeHoje) / 86400000) + 1 // contando hoje
+  return {
+    ...ciclo,
+    salario: salario.valor,
+    salarioInformado: salario.informado,
+    totalContas,
+    aportes,
+    totalGastos,
+    saldo,
+    gastos,
+    diasRestantes,
+    porDia: saldo > 0 ? saldo / diasRestantes : 0,
+    gastosHoje: gastos.filter((g) => g.data === diaDe(hoje)).reduce((s, g) => s + Number(g.valor), 0),
+  }
+}
+
+// ---------- Aportes do mês ----------
+
+// Investimentos com aporte no mês (a partir do mês em que foram cadastrados), com a marcação de "feito"
+// e a data do aporte (dia do aporte no mês; null se o investimento não tem dia).
+export function aportesDoMes(dados, mes) {
+  return dados.investimentos
+    .filter((i) => Number(i.aporteMensal) > 0 && (!i.mesReferencia || i.mesReferencia <= mes))
+    .map((inv) => {
+      const dia = Number(inv.diaAporte) || null
+      return {
+        inv,
+        mes,
+        valor: Number(inv.aporteMensal),
+        dia,
+        data: dia ? dataVencimento(mes, dia) : null,
+        feito: Boolean((dados.aportesMes || []).find((r) => r.investimentoId === inv.id && r.mes === mes)?.feito),
+      }
+    })
+}
+
+// Próximo aporte a fazer: o atrasado mais antigo deste mês (dia já passou e não foi feito);
+// senão, o de data mais próxima a partir de hoje (neste mês ou no próximo).
+// Só entram investimentos com dia do aporte. Meses anteriores não contam: a marcação é nova.
+export function proximoAporte(dados, hoje = new Date()) {
+  const inicioDeHoje = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const mes = mesDe(hoje)
+  const pendentes = [...aportesDoMes(dados, mes), ...aportesDoMes(dados, somarMeses(mes, 1))]
+    .filter((a) => a.data && !a.feito)
+    .sort((a, b) => a.data - b.data || a.inv.nome.localeCompare(b.inv.nome))
+  const atrasado = pendentes.find((a) => a.mes === mes && a.data < inicioDeHoje)
+  if (atrasado) return { ...atrasado, atrasado: true }
+  const proximo = pendentes.find((a) => a.data >= inicioDeHoje)
+  return proximo ? { ...proximo, atrasado: false } : null
+}
+
+// Total dos aportes combinados. Com o mês, só os investimentos que já existiam nele.
+export function totalAportes(dados, mes = null) {
+  const lista = mes ? aportesDoMes(dados, mes).map((a) => a.inv) : dados.investimentos
+  return lista.reduce((soma, i) => soma + Number(i.aporteMensal || 0), 0)
 }
 
 // Saldo do mês = Salário do mês − Contas do mês − Aportes do mês − Gastos do mês

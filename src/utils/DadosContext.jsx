@@ -111,6 +111,18 @@ export function DadosProvider({ children }) {
       })
     },
 
+    // Marca (ou desmarca) o aporte do mês de um investimento como feito.
+    marcarAporte(investimentoId, mes, feito) {
+      if (feito) vibrar('paga')
+      setDados((d) => ({
+        ...d,
+        aportesMes: [
+          ...d.aportesMes.filter((r) => !(r.investimentoId === investimentoId && r.mes === mes)),
+          ...(feito ? [{ investimentoId, mes, feito: true }] : []),
+        ],
+      }))
+    },
+
     salvarAposentadoria(aposentadoria) {
       setDados((d) => ({ ...d, aposentadoria: { ...d.aposentadoria, ...aposentadoria } }))
     },

@@ -1,6 +1,6 @@
 # Escopo do Projeto — App de Finanças Pessoais
 
-Dec 3, 2026 · @Kaio · atualizado em Dec 10, 2026
+Dec 3, 2026 · @Kaio · atualizado em Dec 15, 2026
 
 ## 1. Visão geral
 
@@ -21,7 +21,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF03 | Calcular salário do mês | Salário proporcional às horas daquele mês (fórmula na seção 4) |
 | RF04 | Cadastrar conta fixa | Nome, valor previsto e dia de vencimento; pode ser marcada como variável (água, luz) |
 | RF05 | Cadastrar conta parcelada | Nome, valor da parcela, dia de vencimento, total de parcelas e parcelas pagas |
-| RF06 | Cadastrar investimento | Nome, banco/corretora (lista ou texto livre), tipo, como rende (indexador), taxa contratada (opcional), valor atual, aporte mensal, se é para aposentadoria e meta (opcional) |
+| RF06 | Cadastrar investimento | Nome, banco/corretora (lista ou texto livre), tipo, como rende (indexador), taxa contratada (opcional), valor atual, aporte mensal e dia do aporte, se é para aposentadoria e meta (opcional) |
 | RF07 | Excluir lançamento | Remover uma conta ou um investimento da lista |
 | RF08 | Mostrar próxima conta | A conta atrasada mais antiga; se não houver, a não paga com vencimento mais próximo a partir de hoje |
 | RF09 | Resumo mensal | Salário do mês menos contas e aportes do mês = saldo |
@@ -34,7 +34,9 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
-| RF21 | Cadastro no primeiro acesso | Nome, sexo, data de nascimento e salário base (opcional), depois a senha (PIN, opcional) e a digital/rosto; aparece de novo só se faltar nome, sexo ou nascimento |
+| RF23 | Marcar aporte como feito | Cada investimento com aporte tem o dia do aporte; o próximo aporte (ou o atrasado do mês) aparece no Início, no cartão da próxima conta, com o botão "Aportei" e desfazer |
+| RF22 | Dia do pagamento | Dia em que o salário cai (opcional) e se ele paga as horas do mês anterior ou do próprio mês; o "Quanto sobra" vai até o próximo pagamento |
+| RF21 | Cadastro no primeiro acesso | Nome, sexo, data de nascimento, salário base e dia do pagamento (opcionais), depois a senha (PIN, opcional) e a digital/rosto; aparece de novo só se faltar nome, sexo ou nascimento |
 | RF20 | Bloqueio do app | PIN de 4 a 6 números e, se o celular tiver, digital ou rosto; pede ao abrir e ao voltar depois de mais de 1 minuto fora; atualizar a tela (puxar para baixo) não pede de novo |
 | RF19 | Modo claro e escuro | Em Ajustes → Aparência (Claro, Escuro ou Automático); a escolha fica salva e, no automático, segue o tema do sistema |
 
@@ -42,7 +44,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 
 São quatro telas, ligadas por um menu de navegação presente em todas: Início, Contas, Investimentos e Ajustes (no celular, o menu fica fixo embaixo, com 4 abas do mesmo tamanho). Toda tela tem o botão 👁 ao lado do título e o botão "+" flutuante, que é por onde se cadastra tudo (gasto, conta ou investimento). Editar e excluir ficam na própria lista (✏️ e 🗑️): editar abre a mesma gaveta do "+", e excluir é na hora, com "Desfazer" no aviso.
 
-No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nascimento e salário base (opcional), com a opção "Restaurar backup" para quem já usava o app em outro celular; (2) "Crie uma senha": PIN de 4 a 6 números, com "Agora não"; (3) se o celular tiver, "Usar digital ou rosto?". Quem já usa o app só vê o cadastro se faltar nome, sexo ou data de nascimento, já preenchido com o que existe (e sem a etapa da senha se o bloqueio já estiver ligado).
+No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nascimento, salário base e dia do pagamento (opcionais), com a opção "Restaurar backup" para quem já usava o app em outro celular; (2) "Crie uma senha": PIN de 4 a 6 números, com "Agora não"; (3) se o celular tiver, "Usar digital ou rosto?". Quem já usa o app só vê o cadastro se faltar nome, sexo ou data de nascimento, já preenchido com o que existe (e sem a etapa da senha se o bloqueio já estiver ligado).
 
 ### 3.1 Início (resumo)
 
@@ -50,9 +52,10 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Botão 👁 ao lado da saudação (e do título das outras telas): esconde todos os valores do app (R$ •••••) e a escolha fica guardada
 - Card com a próxima conta a pagar: nome, valor e data; se houver uma atrasada, mostra a atrasada em destaque
   - Botão "Paguei", com aviso e opção de desfazer; na conta variável, campo para o valor real antes de pagar
+  - Embaixo, no mesmo card, o próximo aporte: nome, valor e dia ("Aporte atrasado" em vermelho se o dia deste mês já passou), com o botão "Aportei" e desfazer. Só entram investimentos com dia do aporte
 - Card "Contas do mês": quanto já pagou de quanto, numa barra dividida em pagas (verde), a vencer (azul) e atrasadas (vermelho), nessa ordem para o verde e o vermelho não ficarem lado a lado; legenda com símbolo, quantidade e valor; "Falta pagar" e quantas contas foram pagas
 - Card "Metas": cada investimento com meta, com barra de progresso, % e "R$ X de R$ Y" (e o prazo); some se não houver metas
-- Card "Quanto sobra no mês": saldo, quanto dá para gastar por dia até o fim do mês e os gastos de hoje
+- Card "Quanto sobra": com o dia do pagamento, vai até a véspera do próximo pagamento ("Quanto sobra até 14/01"); sem ele, até o fim do mês. Mostra o saldo, quanto dá para gastar por dia, a conta (salário − contas − aportes − gastos), o período e os gastos de hoje; se faltarem as horas do mês do salário, avisa com o atalho "Informar horas"
 - Resumo do mês: salário calculado, total de contas, gastos do dia a dia e aportes
 - Tocar no card "Salário do mês" abre a gaveta das horas do mês
 - Aviso quando as horas do mês ainda não foram informadas, com o atalho "Informar horas"
@@ -62,14 +65,14 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Formulário de lançamento numa gaveta que sobe de baixo, em qualquer tela, já no tipo gasto: gasto, conta fixa, parcelada ou investimento
   - Gasto: valor, categoria, descrição (opcional) e data (hoje, por padrão)
   - Opção "conta variável" nas contas fixas
-  - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal, prévia do rendimento atual
+  - Investimento: banco/corretora, tipo, como rende, taxa (opcional), aporte mensal e dia do aporte (aparece com aporte; num investimento novo já vem com o dia do pagamento), prévia do rendimento atual
   - Opções "para aposentadoria" e "juntar para um objetivo" (meta de valor e/ou data, com prévia)
 - Campos em reais abrem o teclado numérico e formatam enquanto digita (1500 → R$ 15,00)
 
 ### 3.3 Investimentos
 
 - Índices do mercado hoje (Selic, CDI, IPCA 12 meses, poupança), com data de referência e botão Atualizar
-- Meus investimentos: valor, rentabilidade atual (% a.a. e a conta), etiquetas Aposentadoria/Meta, e botões ✏️ e 🗑️
+- Meus investimentos: valor, aporte mensal e o dia dele ("sem dia" quando falta), rentabilidade atual (% a.a. e a conta), etiquetas Aposentadoria/Meta, e botões ✏️ e 🗑️
 - Metas: progresso, previsões e aporte necessário de cada investimento com meta
 - Evolução do mês por investimento, com seletor de mês
 - Aposentadoria: tempo contribuído, quanto falta, mês previsto, regra usada e barra de progresso
@@ -89,7 +92,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 
 ### 3.5 Ajustes
 
-- Meus dados: nome e salário base
+- Meus dados: nome, salário base, dia do pagamento e se ele paga as horas do mês anterior ou do próprio mês
 - Aposentadoria: data de nascimento, sexo e tempo de contribuição (anos e meses), com prévia de quanto falta
 - Avisos de vencimento: ativar (pede permissão de notificação), testar e desligar
 - Backup: exportar e restaurar o arquivo .json
@@ -111,11 +114,21 @@ Exemplo: salário base de R$ 4.400, 220 horas esperadas e 200 trabalhadas → R$
 \text{Saldo do mês} = \text{Salário do mês} - \text{Contas do mês} - \text{Aportes do mês} - \text{Gastos do mês}
 ```
 
+O "Quanto sobra" do Início usa o **ciclo do pagamento**: do dia do pagamento até a véspera do próximo. Sem dia de pagamento informado, o ciclo é o mês do calendário (e a conta fica igual ao saldo do mês).
+
 ```latex
-\text{Dá para gastar por dia} = \frac{\text{Saldo do mês}}{\text{Dias que faltam no mês, contando hoje}}
+\text{Sobra do ciclo} = \text{Salário recebido} - \text{Contas que vencem no ciclo} - \text{Aportes} - \text{Gastos do ciclo}
 ```
 
-Exemplo: saldo de R$ 3.300 no dia 10 de dezembro → faltam 22 dias → R$ 150 por dia. Se o saldo for negativo, o app avisa que as saídas já passaram do salário.
+```latex
+\text{Dá para gastar por dia} = \frac{\text{Sobra do ciclo}}{\text{Dias até a véspera do próximo pagamento, contando hoje}}
+```
+
+- **Salário recebido:** o salário das horas do mês anterior (padrão) ou do próprio mês, conforme Ajustes.
+- **Aportes:** os do mês em que o ciclo começa (um por ciclo).
+- **Dia 31 em mês curto** vira o último dia do mês, como nos vencimentos.
+
+Exemplo: recebe dia 15 (horas do mês anterior), hoje é 20/12 → ciclo de 15/12 a 14/01. Salário de novembro R$ 5.000 − contas de 15/12 a 14/01 R$ 1.800 − aportes R$ 500 − gastos desde 15/12 R$ 50 = R$ 2.650 → 26 dias → R$ 101,92 por dia. Se o saldo for negativo, o app avisa que as saídas já passaram do salário.
 
 **Salário e contas**
 
@@ -128,7 +141,7 @@ Exemplo: saldo de R$ 3.300 no dia 10 de dezembro → faltam 22 dias → R$ 150 p
 - **Valores escondidos:** com o 👁 ligado, todo valor em reais vira "R$ •••••" (também nos gráficos); os campos dos formulários continuam mostrando o número para poder editar.
 - **Avisos de vencimento:** sem servidor não existe push. O app guarda as contas não pagas (mês atual e próximo) no Cache Storage e o service worker (`public/sw-avisos.js`) avisa só as que vencem no dia. Uma conta: "Aluguel vence hoje". Mais de uma: um aviso só, "Você tem 3 contas para pagar hoje", com os nomes. Cada conta é avisada uma vez; se surgir outra no mesmo dia, o aviso é refeito com todas. Conta paga não entra. Roda ao abrir o app e, no Android com o app instalado, pelo Periodic Background Sync. Com o 👁 ligado, o aviso não mostra o valor.
 - **Próxima conta:** primeiro a atrasada mais antiga (até 12 meses atrás); se não houver, a não paga de menor vencimento a partir de hoje; se não houver mais no mês, a primeira do mês seguinte. Dia 31 em mês curto vira o último dia do mês.
-- **Aportes:** o aporte mensal de cada investimento sai do saldo do mês, como uma conta.
+- **Aportes:** o aporte mensal de cada investimento sai do saldo do mês, como uma conta. Marcar o aporte como feito é só o status (não muda o saldo, porque o dinheiro já estava separado) e não muda as projeções, que continuam supondo o aporte combinado.
 
 **Rendimento dos investimentos**
 
@@ -162,19 +175,20 @@ Exemplo: saldo de R$ 3.300 no dia 10 de dezembro → faltam 22 dias → R$ 150 p
 
 ## 5. Modelo de dados
 
-Sete estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central, o tema escolhido e a opção de esconder os valores (`financas-pessoais:ocultar-valores`) ficam em chaves separadas.
+Oito estruturas guardam tudo; elas ficam no localStorage do navegador, em JSON. Os índices do Banco Central, o tema escolhido e a opção de esconder os valores (`financas-pessoais:ocultar-valores`) ficam em chaves separadas.
 
 | Estrutura | Campos |
 | --- | --- |
-| Usuario | nome, salarioBase |
+| Usuario | nome, salarioBase, diaPagamento (1 a 31 ou nulo), pagamentoMesAnterior (sim ou não) |
 | HorasMes | mes (AAAA-MM), horasEsperadas, horasTrabalhadas |
 | Conta | id, nome, valor (previsto), diaVencimento, tipo (fixa ou parcelada), variavel (sim ou não), totalParcelas, parcelasPagas, mesInicio |
 | ContaMes | contaId, mes (AAAA-MM), valorReal, pago (sim ou não) |
-| Investimento | id, nome, local (banco ou corretora), tipo, indexador, taxa, valorAtual, mesReferencia, aporteMensal, paraAposentadoria (sim ou não), meta ({ valor, data } ou nulo) |
+| AporteMes | investimentoId, mes (AAAA-MM), feito (só os marcados são guardados) |
+| Investimento | id, nome, local (banco ou corretora), tipo, indexador, taxa, valorAtual, mesReferencia, aporteMensal, diaAporte (1 a 31 ou nulo), paraAposentadoria (sim ou não), meta ({ valor, data } ou nulo) |
 | Aposentadoria | dataNascimento, sexo, contribuidoAnos, contribuidoMeses, mesReferencia |
 | Gasto | id, data (AAAA-MM-DD), valor, categoria (mercado, alimentacao, transporte, casa, saude, lazer, compras ou outros), descricao |
 
-Dados salvos antes dos gastos (8.4) não têm a lista `gastos`: a migração em `normalizar()` cria a lista vazia.
+Dados salvos antes dos gastos (8.4) não têm a lista `gastos`, e os de antes da 9.2 não têm `aportesMes`: a migração em `normalizar()` cria as listas vazias. Sem `diaPagamento`, o app usa o mês do calendário.
 
 Exemplo de um investimento com meta:
 
@@ -318,6 +332,11 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 - [x] 8.14 Início com o cartão "Contas do mês" (barra dividida em pagas, a vencer e atrasadas, com legenda, "Falta pagar" e quantas foram pagas) e o cartão "Metas" (barra de progresso e % de cada meta)
 - [x] 8.15 Calendário do mês com as contas marcadas nos dias de vencimento (cores por situação; tocar no dia mostra as contas; dá para minimizar)
 - [x] 8.17 Cadastro no primeiro acesso: nome, sexo, data de nascimento, salário base (opcional) e senha (PIN, opcional, com digital/rosto); "Restaurar backup" no primeiro passo; quem já usa só vê se faltar algo
+
+**Fase 9 — Detalhes do dia a dia**
+
+- [x] 9.1 Dia do pagamento (em Ajustes e no cadastro), com a escolha de qual mês de horas ele paga; o "Quanto sobra" do Início vai até a véspera do próximo pagamento
+- [x] 9.2 Dia do aporte em cada investimento e o próximo aporte no Início, no cartão da próxima conta, com o botão "Aportei" (atrasado em vermelho; só o mês atual conta como atrasado)
 
 ## 9. Decisões tomadas
 

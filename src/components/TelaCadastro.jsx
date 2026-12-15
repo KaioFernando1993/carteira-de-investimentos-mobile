@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import CampoReais from './CampoReais.jsx'
+import CamposPagamento, { diaPagamentoValido } from './CamposPagamento.jsx'
 import { CampoPin } from './CartaoBloqueio.jsx'
 import { useDados } from '../utils/DadosContext.jsx'
 import { lerBackup } from '../utils/backup.js'
@@ -47,6 +48,8 @@ function EtapaDados({ restaurado, onPronto, onRestaurado }) {
   const [sexo, setSexo] = useState(dados.aposentadoria.sexo || '')
   const [nascimento, setNascimento] = useState(dados.aposentadoria.dataNascimento || '')
   const [salario, setSalario] = useState(dados.usuario.salarioBase ? String(dados.usuario.salarioBase) : '')
+  const [diaPag, setDiaPag] = useState(dados.usuario.diaPagamento ? String(dados.usuario.diaPagamento) : '')
+  const [mesAnterior, setMesAnterior] = useState(dados.usuario.pagamentoMesAnterior !== false)
   const [erro, setErro] = useState('')
   const [mensagem, setMensagem] = useState(null) // { tipo: 'ok' | 'erro', texto }
   const entrada = useRef(null)
@@ -58,7 +61,8 @@ function EtapaDados({ restaurado, onPronto, onRestaurado }) {
     if (!nome.trim()) return setErro('Informe seu nome.')
     if (!sexo) return setErro('Escolha o sexo (as regras do INSS são diferentes).')
     if (!nascimento || nascimento >= hoje || nascimento < '1900-01-01') return setErro('Informe uma data de nascimento válida.')
-    salvarUsuario({ nome: nome.trim(), salarioBase: Math.round((Number(salario) || 0) * 100) / 100 })
+    if (diaPag && !diaPagamentoValido(diaPag)) return setErro('O dia do pagamento vai de 1 a 31.')
+    salvarUsuario({ nome: nome.trim(), salarioBase: Math.round((Number(salario) || 0) * 100) / 100, diaPagamento: diaPagamentoValido(diaPag), pagamentoMesAnterior: mesAnterior })
     salvarAposentadoria({ dataNascimento: nascimento, sexo })
     onPronto()
   }
@@ -122,6 +126,7 @@ function EtapaDados({ restaurado, onPronto, onRestaurado }) {
         <span>Salário base <small>(opcional)</small></span>
         <CampoReais value={salario} onChange={setSalario} />
       </label>
+      <CamposPagamento dia={diaPag} mesAnterior={mesAnterior} onDia={setDiaPag} onMesAnterior={setMesAnterior} />
       <p className="aviso">O salário de cada mês é calculado pelas horas trabalhadas. Dá para preencher depois em Ajustes.</p>
 
       {erro && <p className="formulario-erro" role="alert">{erro}</p>}

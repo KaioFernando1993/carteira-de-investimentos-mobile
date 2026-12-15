@@ -69,7 +69,7 @@ function MeusInvestimentos() {
               <strong>{inv.nome}</strong>
               <small>
                 {inv.local || 'Banco não informado'} · {inv.tipo}
-                {Number(inv.aporteMensal) > 0 && ` · aporte ${formatarReais(inv.aporteMensal)}/mês`}
+                {Number(inv.aporteMensal) > 0 && ` · aporte ${formatarReais(inv.aporteMensal)}/mês${inv.diaAporte ? ` no dia ${inv.diaAporte}` : ' (sem dia)'}`}
               </small>
               {(inv.paraAposentadoria || inv.meta) && (
                 <span className="inv-etiquetas">
