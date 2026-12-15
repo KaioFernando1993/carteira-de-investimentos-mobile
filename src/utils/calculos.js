@@ -473,7 +473,8 @@ export function tempoAposentadoria(dados, hoje = new Date()) {
 // Projeção do que cada investimento marcado para aposentadoria terá na data prevista,
 // com juros compostos à taxa atual (se houver taxa) e os aportes mensais.
 // "indices" vem da API do Banco Central; sem ele, só os prefixados rendem.
-export function estimativaAposentadoria(dados, indices = null, hoje = new Date()) {
+// "extras": aporte a mais por mês em cada investimento ({ [id]: valor }), para o simulador "E se…?".
+export function estimativaAposentadoria(dados, indices = null, hoje = new Date(), extras = {}) {
   const tempo = tempoAposentadoria(dados, hoje)
   const lista = dados.investimentos.filter((i) => i.paraAposentadoria)
   const calculavel = tempo.definido && tempo.falta !== null && tempo.falta !== undefined
@@ -481,7 +482,7 @@ export function estimativaAposentadoria(dados, indices = null, hoje = new Date()
 
   const itens = lista.map((inv) => {
     const atual = Number(inv.valorAtual || 0)
-    const aporte = Number(inv.aporteMensal || 0)
+    const aporte = Number(inv.aporteMensal || 0) + Number(extras[inv.id] || 0)
     const r = rendimentoAtual(inv, indices)
     const taxaAno = r.taxaAno
     const semRendimento = atual + aporte * meses
@@ -584,12 +585,13 @@ function aporteNecessario(saldo, alvo, taxaAno, meses) {
 }
 
 // Situação da meta de um investimento. Meta = { valor?, data? ('AAAA-MM') }.
-export function situacaoMeta(inv, indices, hoje = new Date()) {
+// "extra": aporte a mais por mês daqui para a frente (simulador "E se…?"). O saldo de hoje não muda.
+export function situacaoMeta(inv, indices, hoje = new Date(), extra = 0) {
   const meta = inv.meta
   if (!meta || (!meta.valor && !meta.data)) return null
   const r = rendimentoAtual(inv, indices)
   const taxaAno = r.taxaAno
-  const aporte = Number(inv.aporteMensal || 0)
+  const aporte = Number(inv.aporteMensal || 0) + Number(extra || 0)
   const saldo = saldoHoje(inv, indices, hoje)
   const mesAtual = mesDe(hoje)
   const alvo = Number(meta.valor) || null
@@ -624,6 +626,27 @@ export function situacaoMeta(inv, indices, hoje = new Date()) {
   }
 
   res.concluida = alvo ? saldo >= alvo : false
+  return res
+}
+
+// Simulador "E se…?": o que muda com "extra" a mais por mês no investimento "inv".
+// meta: antes e depois (quando atinge, quanto terá na data). aposentadoria: total estimado antes e depois.
+export function simularAporteExtra(dados, inv, extra, indices = null, hoje = new Date()) {
+  const res = { extra, meta: null, aposentadoria: null }
+  if (inv.meta) {
+    const antes = situacaoMeta(inv, indices, hoje)
+    const depois = situacaoMeta(inv, indices, hoje, extra)
+    if (antes && depois) res.meta = { antes, depois }
+  }
+  if (inv.paraAposentadoria) {
+    const antes = estimativaAposentadoria(dados, indices, hoje)
+    const depois = estimativaAposentadoria(dados, indices, hoje, { [inv.id]: extra })
+    if (antes.calculavel) {
+      const diferenca = depois.totalEstimado - antes.totalEstimado
+      const aportes = extra * antes.meses
+      res.aposentadoria = { antes: antes.totalEstimado, depois: depois.totalEstimado, mesPrevisto: antes.mesPrevisto, meses: antes.meses, diferenca, aportes, juros: diferenca - aportes }
+    } else res.aposentadoria = { semDados: true }
+  }
   return res
 }
 

@@ -9,6 +9,7 @@ import ResumoMeta from '../components/ResumoMeta.jsx'
 import { formatarPct } from '../utils/rendimento.js'
 import { useIndices } from '../utils/taxas.js'
 import Rendimento from '../components/Rendimento.jsx'
+import Simulador from '../components/Simulador.jsx'
 import { BotoesItem, useEdicaoItens } from '../components/EdicaoItens.jsx'
 import './Investimentos.css'
 
@@ -110,6 +111,7 @@ export default function Investimentos() {
       {dados.investimentos.length > 0 && <EvolucaoMensal />}
       <Aposentadoria />
       <EstimativaAposentadoria />
+      <Simulador />
 
       {dados.investimentos.length === 0 ? (
         <p className="vazio">Toque no + para cadastrar um investimento.</p>

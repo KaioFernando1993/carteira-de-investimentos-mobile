@@ -34,6 +34,7 @@ O app tem quatro blocos de funcionalidade: salário, contas, investimentos e apo
 | RF16 | Rendimento atual | Buscar Selic, CDI, IPCA e poupança na API do Banco Central e mostrar a % ao ano de cada investimento, com a conta em tamanho menor |
 | RF17 | Evolução do mês | Por investimento: saldo do mês anterior, juros do mês, aporte e saldo com aporte, com seletor de mês |
 | RF18 | Metas de economia | Investimento com meta de valor e/ou data: progresso, quando atinge o valor, quanto terá na data e aporte necessário para chegar no prazo |
+| RF26 | Simulador "E se…?" | Aporte a mais por mês em um investimento com meta ou aposentadoria: quantos meses a meta adianta, quanto terá na data e quanto a mais na aposentadoria (aportes + juros); "Usar este aporte" grava o novo aporte, com desfazer |
 | RF25 | Resumo do mês que fechou | Do dia 1 ao 7, no topo do Início: quanto sobrou (ou faltou), onde mais gastou, comparação com o mês anterior e contas pagas; o ✕ esconde até o mês seguinte |
 | RF24 | Entradas extras | Renda fora do salário (freela, 13º salário, venda, outros), com valor, descrição e data (pode ser futura); soma no saldo do mês e no "Quanto sobra" |
 | RF23 | Marcar aporte como feito | Cada investimento com aporte tem o dia do aporte; o próximo aporte (ou o atrasado do mês) aparece no Início, no cartão da próxima conta, com o botão "Aportei" e desfazer |
@@ -81,6 +82,7 @@ No primeiro acesso, antes das telas, vem o cadastro: (1) nome, sexo, data de nas
 - Evolução do mês por investimento, com seletor de mês
 - Aposentadoria: tempo contribuído, quanto falta, mês previsto, regra usada e barra de progresso
 - Projeção na aposentadoria: total com juros (hoje + aportes + juros), gráfico de linha e tabela por investimento
+- "E se…?": aporte a mais por mês (começa com R$ 200) e o investimento (só os com meta ou para aposentadoria); mostra na hora quando chega na meta e quantos meses antes, quanto terá na data da meta, e quanto a mais terá na aposentadoria (separando aportes e juros). "Usar este aporte" soma o valor ao aporte do investimento, com desfazer
 - Onde estão os investimentos: barras por instituição ou por tipo
 
 ### 3.4 Contas
@@ -346,6 +348,7 @@ Fase 8 concluída. A 8.17 entrou depois, a pedido. A numeração foi mantida: 8.
 - [x] 9.2 Dia do aporte em cada investimento e o próximo aporte no Início, no cartão da próxima conta, com o botão "Aportei" (atrasado em vermelho; só o mês atual conta como atrasado)
 - [x] 9.3 Entradas extras (freela, 13º, venda...) pelo +, somando no saldo do mês e no "Quanto sobra"; lista na tela Contas
 - [x] 9.4 Resumo do mês que fechou, no Início, do dia 1 ao 7
+- [x] 9.5 Simulador "E se…?" na tela Investimentos: aporte a mais e quanto as metas e a aposentadoria adiantam
 
 ## 9. Decisões tomadas
 

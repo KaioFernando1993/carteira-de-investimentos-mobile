@@ -52,7 +52,8 @@ src/
                TelaCadastro (primeiro acesso: dados, PIN e digital; precisaCadastro() decide se aparece),
                CartaoBloqueio (Ajustes: ligar, digital/rosto, trocar PIN, desligar),
                CamposPagamento (dia do pagamento + mês das horas; Ajustes e cadastro),
-               ResumoFechado (Início, dia 1 a 7: como foi o mês que fechou)
+               ResumoFechado (Início, dia 1 a 7: como foi o mês que fechou),
+               Simulador (Investimentos: "E se…?" com aporte a mais; simularAporteExtra em calculos.js)
   pages/       Inicio, Contas, Investimentos, Ajustes (meus dados, aposentadoria, avisos, backup, aparência)
                A antiga tela Lançamentos saiu: cadastro pelo +, edição nas listas; #/lancamentos leva a #/ajustes.
   utils/

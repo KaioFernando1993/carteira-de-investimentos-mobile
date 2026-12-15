@@ -1,0 +1,12 @@
+/* Simulador "E se…?" (tela Investimentos) */
+.sim-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.sim-det { margin: 10px 0 0; color: var(--texto-2); font-size: 0.9rem; }
+.sim-det strong { color: var(--texto); }
+.sim-resultados { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sim-resultados li { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; background: var(--fundo); }
+.sim-titulo { font-weight: 600; }
+.sim-linha { color: var(--texto-2); }
+.sim-linha strong { color: var(--texto); }
+.sim-linha .valor-positivo, .sim-linha strong.valor-positivo { color: var(--positivo); }
+.simulador .form-acoes { margin-top: 14px; }
+.sim-nota { margin: 12px 0 0; color: var(--texto-2); font-size: 0.8rem; }
